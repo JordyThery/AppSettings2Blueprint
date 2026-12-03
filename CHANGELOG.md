@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3 — 2026-12-03
+
+- Requests to Jamf identify AppSettings2Blueprint by name and version, as Jamf recommends.
+- When a server answers an error with a web page, the error message no longer shows the page’s code; the activity log still keeps the full answer.
+
 ## 1.3.2 — 2026-11-28
 
 - **Write to Jamf** keeps the rule set it writes: while the sheet is open, File › New, Open and Import CSV, the View menu's sections and the Blueprint menu's commands are unavailable, so the editor can't be replaced and the sheet can't close in the middle of a write.
