@@ -35,20 +35,6 @@ Download the latest notarized build from [Releases](https://github.com/JordyTher
 
 To look around first, choose **Demo Mode** in the connection picker or the Connection menu (or **Try Demo Mode** when no connection is set up). It shows a sample organization’s Blueprints and device groups; writes and deployments work on the sample data only, nothing is sent to Jamf, and window titles end in “— Demo”. App Store lookups still contact Apple, and backups made in Demo Mode go to a temporary folder. **Test Connection** always uses the real connection, even in Demo Mode. Choosing a saved connection, in the picker, the Connection menu or with **Use This Connection** in Settings, leaves Demo Mode.
 
-## Permissions
-
-In [Jamf Account](https://account.jamf.com), create an API integration scoped to the **platform environment**, or to the organization if you want **Load Environments** to list its environments, and grant it:
-
-| Capability | Actions | Needed for |
-| --- | --- | --- |
-| `blueprints` | Read | Listing Blueprints, verifying writes, following deployments |
-| `blueprints` | Create | Writing a rule set to a new Blueprint |
-| `blueprints` | Update | Writing to an existing Blueprint; editing scope; restoring a backup |
-| `blueprints` | Deploy | Deploying a Blueprint |
-| `device-groups` | Read | Choosing scope; group names and device counts before a deploy |
-
-The Lookup section needs no Jamf permissions and no macOS privacy permission: the app isn’t sandboxed and reads `/Applications`, `/System/Applications`, `/System/Cryptexes/App/System/Applications`, optionally `~/Applications`, and any app you drop on it.
-
 ![A local app inspection showing per-slice signing details](docs/screenshot-localapps.png)
 
 ## Getting started
@@ -65,7 +51,7 @@ On macOS, Apple accepts binary rules only in the system channel and Privacy only
 
 ## Jamf School
 
-Jamf School environments work through the same Platform API: create the API integration for the Jamf School platform environment with the `blueprints` permissions above, and connect as usual. Writing to existing Blueprints and deploying work as with Jamf Pro. The Platform API doesn’t list Jamf School device groups, so the app recognizes a Jamf School connection and leaves scope to Jamf School: create and scope Blueprints there, and the deploy confirmation shows group IDs instead of names and device counts.
+Jamf School environments work through the same Platform API: create the API integration for the Jamf School platform environment with the Blueprints permissions under [Permissions](#permissions), and connect as usual. Writing to existing Blueprints and deploying work as with Jamf Pro. The Platform API doesn’t list Jamf School device groups, so the app recognizes a Jamf School connection and leaves scope to Jamf School: create and scope Blueprints there, and the deploy confirmation shows group IDs instead of names and device counts.
 
 ## Saving safely
 
@@ -106,6 +92,20 @@ Lookups never include Jamf data or credentials. Client secrets are stored in the
 | Blueprint backups | `~/Library/Application Support/AppSettings2Blueprint/Backups/<Blueprint ID>/` |
 | Activity log | Memory only, until you export it |
 | Rule sets | JSON or CSV files wherever you save them |
+
+## Permissions
+
+The permissions are set on a Jamf Account API integration: in [Jamf Account](https://account.jamf.com), create one scoped to the **platform environment**, or to the organization if you want **Load Environments** to list its environments. **Test Connection** checks the two read permissions. Without an optional one, everything else works; only the action that needs it fails, with Jamf’s permission error.
+
+| Permission | Needed for | Endpoint |
+|---|---|---|
+| Blueprints — Read (`blueprints:read`) | **Required.** Lists Blueprints, verifies every write and follows deployments | `GET blueprints/v1/blueprints`, `GET …/blueprints/{id}/report` |
+| Blueprints — Update (`blueprints:update`) | **Required.** Writing to an existing Blueprint, editing scope and restoring a backup | `PATCH …/blueprints/{id}` |
+| Device groups — Read (`device-groups:read`) | **Required.** Choosing scope; group names and device counts before a deploy (not used with Jamf School) | `GET device-groups/v1/device-groups` |
+| Blueprints — Create (`blueprints:create`) | Optional. Writing a rule set to a new Blueprint | `POST blueprints/v1/blueprints` |
+| Blueprints — Deploy (`blueprints:deploy`) | Optional. Deploying a Blueprint from the app | `POST …/blueprints/{id}/deploy` |
+
+The Lookup section needs no Jamf permissions and no macOS privacy permission: the app isn’t sandboxed and reads `/Applications`, `/System/Applications`, `/System/Cryptexes/App/System/Applications`, optionally `~/Applications`, and any app you drop on it.
 
 ## Known limitations
 
