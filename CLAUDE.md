@@ -104,7 +104,7 @@ What this app waits for from Apple, Jamf or Microsoft, or must recheck: see WATC
 3. Build from `AppSettings2Blueprint.xcodeproj` against the published JTKit. Hardened Runtime stays on; the app is not sandboxed.
 4. Jordy does the Developer ID signing and notarization himself; Claude never signs or notarizes (JTKit/CLAUDE.md, “Releasing an app”). Check the notarized app he supplies: `CFBundleShortVersionString` matches the tag, `codesign --verify --deep --strict`, `spctl -a`, `xcrun stapler validate`. Zip it with `ditto -c -k --keepParent`, unzip a copy elsewhere and check it again, and after Jordy approves the notes attach it to `gh release create`, tagged `vX.Y.Z`. The updater reads GitHub's latest release, so the tag must be a version (suffixes like `v1.2.1-hotfix` are understood).
 5. A shields release badge fetched before the release exists stays cached: purge GitHub's camo cache after shields' 5-minute cache has expired.
-6. Website: follow ../jordythery.be/CLAUDE.md, section “When an app is released”. Every release checks this app's card on apps.html, and its own page if it has one, against the released README and CHANGELOG, and changes them on a branch with a pull request. Jordy merges, which publishes the site.
+6. Website: follow ../jordythery.be/CLAUDE.md on main, section "When an app is released": check src/content/apps/appsettings2blueprint.md against the released README and CHANGELOG, run npm run build (it must pass), and open a pull request on branch <app>-<version>. Jordy merges, which publishes the site.
 
 Before any of this, follow the release gate in JTKit/ROADMAP.md.
 
