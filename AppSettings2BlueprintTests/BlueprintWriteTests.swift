@@ -543,6 +543,15 @@ struct DeployModelTests {
         #expect(model.allowListWarnings.first?.contains("intersect") == true)
     }
 
+    @Test("An empty AllowedApps hides every app: it needs the second confirmation too")
+    func emptyAllowedAppsNeedsASecondConfirmation() throws {
+        let model = DeployModel(app: TestApp.model(), detail: try detail(declarations: #"[{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedApps":[]}},"channelType":"SYSTEM"}]"#))
+        #expect(model.allowListWarnings.count == 1)
+        #expect(model.allowListWarnings.first?.contains("AllowedApps is an empty list") == true)
+        model.isConfirmed = true
+        #expect(model.blockingReason != nil)
+    }
+
     @Test("Mixed iOS and macOS keys with an empty AllowedBinaries: deploying warns")
     func mixedKeysEmptyAllowListWarns() throws {
         let model = DeployModel(app: TestApp.model(), detail: try detail(declarations: #"[{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedApps":["com.example.app"],"AllowedBinaries":[]}},"channelType":"SYSTEM"}]"#))

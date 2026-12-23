@@ -10,6 +10,8 @@
 - **Refresh Blueprints** now also reloads the details of a Blueprint that changed in Jamf, so Load into Editor and Deploy no longer read the earlier copy.
 - The deploy confirmation now says “up to” the number of devices, as a device in more than one group is counted for each.
 - When Jamf didn’t answer clearly, the write and Edit Scope sheets are titled “Write Not Verified” and “Scope Change Not Verified”, as the change may or may not have been made. Review Changes no longer says a never-deployed Blueprint shows Out of Date after writing.
+- The editor warns about a TeamID that isn’t a team identifier (10 uppercase letters and digits, or *APPLE*), such as a pasted certificate name, which would never match.
+- An empty **AllowedApps** list now gets an editor warning, and deploying it asks for the extra allow list confirmation, as an empty AllowedBinaries does: it hides every app.
 
 ## 1.3.3 — 2026-12-03
 

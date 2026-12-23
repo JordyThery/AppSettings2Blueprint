@@ -153,11 +153,11 @@ private struct ConfirmView: View {
 
             if !warnings.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("macOS Allow List Without the Recommended Baseline", systemImage: "exclamationmark.triangle.fill")
+                    Label("Allow List Warning", systemImage: "exclamationmark.triangle.fill")
                         .font(.callout.weight(.semibold))
                         .labelStyle(.tintedIcon(.orange))
                     ForEach(warnings, id: \.self) { Text($0).font(.callout) }
-                    Toggle("I understand that binaries not on the allow list will be blocked.", isOn: $model.acknowledgesAllowListRisk)
+                    Toggle("I understand that apps and binaries not on an allow list will be blocked.", isOn: $model.acknowledgesAllowListRisk)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)

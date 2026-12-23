@@ -71,7 +71,8 @@ final class DeployModel {
     }
 
     /// macOS allow lists in this Blueprint that lack AlwaysAllowManagedApps or the
-    /// Apple-signed baseline, read from what is on the server (what gets deployed).
+    /// Apple-signed baseline, and empty allow lists (which allow nothing), read
+    /// from what is on the server (what gets deployed).
     /// Every component with App Settings counts, also those this app doesn't edit.
     var allowListWarnings: [String] {
         var seen = Set<[LosslessJSON.PathComponent]>()
@@ -86,6 +87,9 @@ final class DeployModel {
             if !ruleSet.allowedBinaries.isEmpty || ruleSet.hasEmptyList("AllowedBinaries") { ruleSet.platform = .macOS }
             if decoded.droppedEmptyLists.contains("AllowedBinaries") {
                 return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): one App Settings declaration has AllowedBinaries with entries and another an empty AllowedBinaries. Devices intersect allow lists, so together they allow no binary."
+            }
+            if ruleSet.hasEmptyList("AllowedApps") {
+                return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): AllowedApps is an empty list, so no app can be shown or launched on these devices."
             }
             if decoded.joinedAllowLists.contains("AllowedBinaries") {
                 return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): more than one App Settings declaration has AllowedBinaries. Devices intersect allow lists, so only binaries on every list are allowed, and the recommended baseline counts only if every list has it."

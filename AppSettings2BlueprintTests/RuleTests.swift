@@ -26,6 +26,19 @@ struct RuleValidatorTests {
         #expect(issues.isEmpty == valid)
     }
 
+    @Test(arguments: [
+        ("ABCDE12345", true),
+        ("*APPLE*", true),
+        ("abcde12345", false),
+        ("ABCDE1234", false),
+        ("Developer ID Application: Example (ABCDE12345)", false),
+    ])
+    func teamIDFormatIsChecked(teamID: String, valid: Bool) {
+        let issues = RuleValidator.binaryRuleIssues(BinaryRule(teamID: teamID), inAllowList: true)
+        #expect(issues.isEmpty == valid)
+        #expect(issues.allSatisfy { $0.severity == .warning }, "a warning: it doesn't block saving")
+    }
+
     @Test func allowedBinaryNeedsCDHashOrTeamID() {
         #expect(!RuleValidator.binaryRuleIssues(BinaryRule(signingID: "com.example"), inAllowList: true).isEmpty)
         #expect(!RuleValidator.binaryRuleIssues(BinaryRule(pathPrefix: "/Applications/"), inAllowList: true).isEmpty)

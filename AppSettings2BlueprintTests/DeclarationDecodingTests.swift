@@ -66,6 +66,7 @@ struct EmptyListTests {
         #expect(decoded.ruleSet.appListMode == .allow)
         #expect(decoded.ruleSet.hasEmptyList("AllowedApps"))
         #expect(decoded.notes.contains { $0.contains("AllowedApps is an empty list") })
+        #expect(RuleValidator.validate(decoded.ruleSet).contains { $0.severity == .warning && $0.message.contains("no app can be shown") })
     }
 
     @Test("A kept empty list of the other platform is an error after switching, and counts as content")

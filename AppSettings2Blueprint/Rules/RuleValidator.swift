@@ -44,6 +44,10 @@ nonisolated enum RuleValidator {
             }
             return issues
         }
+        if ruleSet.hasEmptyList("AllowedApps") {
+            issues.append(.init(severity: .warning, area: .apps, itemID: nil,
+                                message: "AllowedApps is an empty list, so no app can be shown or launched. Add apps, or remove the empty list."))
+        }
         if !ruleSet.allowedApps.isEmpty && !ruleSet.deniedApps.isEmpty {
             issues.append(.init(severity: .warning, area: .apps, itemID: nil,
                                 message: "Both AllowedApps and DeniedApps are set. With an allow list, only listed apps can be shown or launched, so a deny list on top only matters for apps that are also allowed. Both lists are kept and written."))
@@ -125,6 +129,11 @@ nonisolated enum RuleValidator {
                 error("CDHash must be lowercase hexadecimal (0–9, a–f).")
             }
         }
+        let teamID = rule.teamID.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !teamID.isEmpty && !isTeamIDFormat(teamID) {
+            issues.append(.init(severity: .warning, area: .binaries, itemID: rule.id,
+                                message: "TeamID “\(teamID)” isn’t a team identifier: those are 10 uppercase letters and digits (for example ABCDE12345), or *APPLE*. As it is, it won’t match any binary."))
+        }
         let state = rule.signingState.trimmingCharacters(in: .whitespacesAndNewlines)
         if !state.isEmpty && SigningStateValue(rawValue: state) == nil {
             error("SigningState “\(state)” isn’t valid. Use one of: \(SigningStateValue.allCases.map(\.rawValue).joined(separator: ", ")).")
@@ -135,6 +144,12 @@ nonisolated enum RuleValidator {
                                 message: "TeamID *APPLE* only matches Apple-signed binaries, so SigningState \(state) won’t match anything."))
         }
         return issues
+    }
+
+    /// 10 uppercase ASCII letters and digits, or Apple's `*APPLE*`.
+    static func isTeamIDFormat(_ teamID: String) -> Bool {
+        if teamID == CodeSignatureInspector.appleTeamPlaceholder { return true }
+        return teamID.count == 10 && teamID.allSatisfy { ("A"..."Z").contains($0) || ("0"..."9").contains($0) }
     }
 
     // MARK: Privacy
