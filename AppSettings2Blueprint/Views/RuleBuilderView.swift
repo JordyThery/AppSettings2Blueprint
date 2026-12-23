@@ -188,16 +188,18 @@ struct RuleBuilderView: View {
 
     // MARK: Tabs
 
-    /// The platform's own tabs, plus a mismatched tab while it still holds entries,
-    /// so they can be reviewed and removed.
+    /// The platform's own tabs, plus a mismatched tab while it still holds entries
+    /// or a kept empty list, so they can be reviewed and removed.
     private var visibleTabs: [EditorTab] {
         let ruleSet = model.ruleSet.ruleSet
         switch ruleSet.platform {
         case .iOS:
             let hasMac = !ruleSet.allowedBinaries.isEmpty || !ruleSet.deniedBinaries.isEmpty || ruleSet.alwaysAllowManagedApps != nil
+                || ruleSet.hasEmptyList("AllowedBinaries") || ruleSet.hasEmptyList("DeniedBinaries")
             return [.apps] + (hasMac ? [.binaries] : []) + [.privacy]
         case .macOS:
             let hasIOS = !ruleSet.allowedApps.isEmpty || !ruleSet.deniedApps.isEmpty
+                || ruleSet.hasEmptyList("AllowedApps") || ruleSet.hasEmptyList("DeniedApps")
             return (hasIOS ? [.apps] : []) + [.binaries, .privacy]
         }
     }

@@ -68,6 +68,22 @@ struct EmptyListTests {
         #expect(decoded.notes.contains { $0.contains("AllowedApps is an empty list") })
     }
 
+    @Test("A kept empty list of the other platform is an error after switching, and counts as content")
+    func emptyListOfOtherPlatform() throws {
+        var ruleSet = DeclarationDecoder.decode(declarations: [try declaration(#"{"AllowedApps":["a"],"AllowedBinaries":[]}"#)]).ruleSet
+        #expect(ruleSet.platform == .macOS)
+        ruleSet.platform = .iOS
+        #expect(RuleValidator.validate(ruleSet).contains { $0.severity == .error && $0.area == .binaries && $0.message.contains("AllowedBinaries is an empty list") })
+
+        var macOnly = DeclarationDecoder.decode(declarations: [try declaration(#"{"AllowedApps":[]}"#)]).ruleSet
+        #expect(!macOnly.isEmpty, "a kept empty list is content: switching the platform asks first")
+        macOnly.platform = .macOS
+        #expect(RuleValidator.validate(macOnly).contains { $0.severity == .error && $0.area == .apps && $0.message.contains("AllowedApps is an empty list") })
+        macOnly.removeEmptyList("AllowedApps")
+        #expect(macOnly.isEmpty)
+        #expect(RuleValidator.validate(macOnly).isEmpty)
+    }
+
     @Test("A list with entries isn't an empty list")
     func listWithEntries() throws {
         let ruleSet = DeclarationDecoder.decode(declarations: [try declaration(#"{"DeniedApps":["com.example.app"]}"#)]).ruleSet

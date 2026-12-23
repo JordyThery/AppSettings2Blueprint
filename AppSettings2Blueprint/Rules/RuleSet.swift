@@ -90,9 +90,12 @@ nonisolated struct RuleSet: Codable, Hashable, Sendable {
     /// Unknown keys, per channel ("SYSTEM" / "USER").
     var preserved: [String: PreservedDeclarationParts] = [:]
 
+    /// No entries, and no list kept as an empty array (`[]` means something:
+    /// an empty allow list allows nothing).
     var isEmpty: Bool {
         allowedApps.isEmpty && deniedApps.isEmpty && allowedBinaries.isEmpty && deniedBinaries.isEmpty
             && alwaysAllowManagedApps == nil && permissionDefaults.isEmpty
+            && !Self.listKeys.contains(where: keepsEmptyArray)
     }
 
     /// The list the iOS tab shows for the current mode.

@@ -38,6 +38,10 @@ nonisolated enum RuleValidator {
                 issues.append(.init(severity: .error, area: .apps, itemID: nil,
                                     message: "\(key) isn’t supported on macOS. Remove these \(list.count) entries or switch the rule set to iOS / iPadOS."))
             }
+            for (key, _) in lists where ruleSet.hasEmptyList(key) {
+                issues.append(.init(severity: .error, area: .apps, itemID: nil,
+                                    message: "\(key) is an empty list, which isn’t supported on macOS. Remove the empty list or switch the rule set to iOS / iPadOS."))
+            }
             return issues
         }
         if !ruleSet.allowedApps.isEmpty && !ruleSet.deniedApps.isEmpty {
@@ -69,6 +73,10 @@ nonisolated enum RuleValidator {
             for (key, list) in lists where !list.isEmpty {
                 issues.append(.init(severity: .error, area: .binaries, itemID: nil,
                                     message: "\(key) is macOS-only. Remove these \(list.count) rules or switch the rule set to macOS."))
+            }
+            for (key, _) in lists where ruleSet.hasEmptyList(key) {
+                issues.append(.init(severity: .error, area: .binaries, itemID: nil,
+                                    message: "\(key) is an empty list, which is macOS-only. Remove the empty list or switch the rule set to macOS."))
             }
             if ruleSet.alwaysAllowManagedApps != nil {
                 issues.append(.init(severity: .error, area: .binaries, itemID: nil, message: "AlwaysAllowManagedApps is macOS-only."))
