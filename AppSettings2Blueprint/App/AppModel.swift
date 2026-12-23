@@ -555,10 +555,18 @@ final class AppModel {
                 guard !Task.isCancelled else { return }
                 overviews = list
                 let ids = Set(list.map(\.id))
-                details = details.filter { ids.contains($0.key) }
+                // A cached detail the list shows as changed since (another
+                // `updated` time) is dropped, so nothing reads the old copy.
+                let updated = Dictionary(list.map { ($0.id, $0.updated) }, uniquingKeysWith: { first, _ in first })
+                details = details.filter { id, detail in
+                    guard let listed = updated[id] else { return false }
+                    return listed == detail.overview.updated
+                }
                 // A Blueprint fetched by ID that the list doesn't return: its
                 // detail is gone, so it can't stay selected.
                 if let selected = selectedBlueprintID, !ids.contains(selected) { selectedBlueprintID = nil }
+                // The selected one, if its copy was dropped, is fetched again.
+                if let selected = selectedBlueprintID, details[selected] == nil { loadDetail(id: selected) }
                 detailErrors = [:]
                 listState = .finished(Date())
                 // Also tells whether this is a Jamf School environment.

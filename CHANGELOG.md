@@ -7,6 +7,7 @@
 - When two App Settings declarations each have an allow list, opening them points out that devices allow only what is on every list while the editor joins them, and deploying such a Blueprint asks for the extra allow list confirmation.
 - A Shared iPad App Settings declaration that holds only permission defaults now opens as iOS / iPadOS with Shared iPad on, instead of as macOS.
 - An empty app or binary list kept from a Blueprint is now marked as an error when the rule set targets the other platform, and its tab stays visible so the list can be removed. Switching the platform of a rule set that holds only such a list now asks first.
+- **Refresh Blueprints** now also reloads the details of a Blueprint that changed in Jamf, so Load into Editor and Deploy no longer read the earlier copy.
 
 ## 1.3.3 — 2026-12-03
 
