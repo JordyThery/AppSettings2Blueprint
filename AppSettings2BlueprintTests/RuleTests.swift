@@ -203,6 +203,28 @@ struct DeclarationCodingTests {
         #expect(DeclarationEncoder.declarations(for: decoded.ruleSet) == encoded)
     }
 
+    /// Permission defaults alone on USER with plain bundle IDs are the Shared
+    /// iPad form (macOS uses composed identifiers).
+    @Test func sharedIPadWithOnlyPermissionDefaultsDecodesAsSharedIPad() {
+        var original = iOSRuleSet()
+        original.deniedApps = []
+        original.isSharedIPad = true
+        let encoded = DeclarationEncoder.declarations(for: original)
+        #expect(encoded.count == 1 && encoded[0]["channelType"]?.stringValue == "USER")
+        let decoded = DeclarationDecoder.decode(declarations: encoded, name: original.name)
+        #expect(decoded.ruleSet.platform == .iOS)
+        #expect(decoded.ruleSet.isSharedIPad)
+        #expect(decoded.notes.isEmpty)
+        #expect(DeclarationEncoder.declarations(for: decoded.ruleSet) == encoded)
+
+        var mac = macRuleSet()
+        mac.allowedBinaries = []
+        mac.deniedBinaries = []
+        mac.alwaysAllowManagedApps = nil
+        let macDecoded = DeclarationDecoder.decode(declarations: DeclarationEncoder.declarations(for: mac))
+        #expect(macDecoded.ruleSet.platform == .macOS, "composed identifiers stay macOS")
+    }
+
     /// Shared iPad only applies to iOS; switching to macOS ignores the flag.
     @Test func sharedIPadIsIgnoredOnMacOS() {
         var ruleSet = macRuleSet()

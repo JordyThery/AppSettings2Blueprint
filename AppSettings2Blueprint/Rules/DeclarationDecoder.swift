@@ -113,9 +113,15 @@ nonisolated enum DeclarationDecoder {
         } else if hasMacKeys || hasIOSKeys {
             ruleSet.platform = hasMacKeys ? .macOS : .iOS
         } else {
-            // Neither app lists nor binaries: a USER declaration is most likely
-            // macOS permission defaults.
-            ruleSet.platform = seenChannels.contains(userChannel) ? .macOS : .iOS
+            // Neither app lists nor binaries. macOS permission defaults use
+            // composed identifiers (which would have set hasMacKeys), so
+            // permission defaults on USER with plain bundle IDs are the Shared
+            // iPad form; any other USER declaration is most likely macOS.
+            if privacyChannels.contains(userChannel) {
+                ruleSet.platform = .iOS
+            } else {
+                ruleSet.platform = seenChannels.contains(userChannel) ? .macOS : .iOS
+            }
         }
 
         // iOS content on the user channel is a Shared iPad declaration.
