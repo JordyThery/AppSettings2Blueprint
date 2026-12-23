@@ -534,6 +534,15 @@ struct DeployModelTests {
         #expect(model.allowListWarnings.first?.contains("allow no binary") == true)
     }
 
+    @Test("Two declarations with AllowedBinaries: devices intersect them, so deploying warns although the joined list has the baseline")
+    func joinedAllowListsWarn() throws {
+        let first = #"{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedBinaries":[{"TeamID":"ABCDE12345"}],"AlwaysAllowManagedApps":true}},"channelType":"SYSTEM"}"#
+        let second = #"{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedBinaries":[{"TeamID":"*APPLE*","SigningState":"Apple"}]}},"channelType":"SYSTEM"}"#
+        let model = DeployModel(app: TestApp.model(), detail: try detail(declarations: "[\(first),\(second)]"))
+        #expect(model.allowListWarnings.count == 1)
+        #expect(model.allowListWarnings.first?.contains("intersect") == true)
+    }
+
     @Test("Mixed iOS and macOS keys with an empty AllowedBinaries: deploying warns")
     func mixedKeysEmptyAllowListWarns() throws {
         let model = DeployModel(app: TestApp.model(), detail: try detail(declarations: #"[{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedApps":["com.example.app"],"AllowedBinaries":[]}},"channelType":"SYSTEM"}]"#))

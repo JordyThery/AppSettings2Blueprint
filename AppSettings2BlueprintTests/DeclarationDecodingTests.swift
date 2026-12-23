@@ -78,6 +78,20 @@ struct EmptyListTests {
 
 @Suite("Combined declarations")
 struct CombinedDeclarationTests {
+    @Test("Allow lists from two declarations are joined in the editor, and the note says devices intersect them")
+    func joinedAllowLists() throws {
+        let declarations = [try declaration(#"{"AllowedApps":["com.apple.mobilesafari","com.apple.mobilemail"]}"#),
+                            try declaration(#"{"AllowedApps":["com.apple.mobilesafari","com.apple.mobilenotes"]}"#, channel: "USER")]
+        let decoded = DeclarationDecoder.decode(declarations: declarations)
+        #expect(decoded.joinedAllowLists == ["AllowedApps"])
+        #expect(decoded.notes.contains { $0.contains("Devices intersect allow lists") && $0.contains("AllowedApps") })
+
+        let single = DeclarationDecoder.decode(declarations: [try declaration(#"{"AllowedApps":["com.apple.mobilesafari"]}"#),
+                                                              try declaration(#"{"DeniedApps":["com.apple.tips"]}"#, channel: "USER")])
+        #expect(single.joinedAllowLists.isEmpty, "one allow list isn't joined")
+        #expect(!single.notes.contains { $0.contains("Devices intersect allow lists") })
+    }
+
     @Test("Two SYSTEM declarations with the same unknown key keep the first value, once, and say so")
     func duplicateUnknownKey() throws {
         let first = try LosslessJSON(string: #"{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Foo":1,"Allowed":{"DeniedApps":["com.example.a"],"Bar":true}},"channelType":"SYSTEM"}"#)

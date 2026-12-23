@@ -13,6 +13,11 @@ nonisolated enum DeclarationDecoder {
         /// empty array: on a device the allow lists intersect, so together they
         /// allowed nothing. The entries are kept and the empty array dropped.
         var droppedEmptyLists: [String] = []
+        /// Allow lists (`AllowedApps`, `AllowedBinaries`) that more than one
+        /// combined declaration held with entries. Devices intersect them, so
+        /// only entries in every list were allowed; here they are joined,
+        /// which allows more.
+        var joinedAllowLists: [String] = []
     }
 
     private static let declarationKeys: Set<String> = ["type", "kind", "channelType", "payload"]
@@ -37,6 +42,8 @@ nonisolated enum DeclarationDecoder {
         var privacyChannels = Set<String>()
         var binaryChannels = Set<String>()
         var appListChannels = Set<String>()
+        /// How many declarations added entries to each allow list.
+        var allowListSources: [String: Int] = [:]
         /// Keys a combined declaration already held: the first value is kept.
         var dropped: [String] = []
 
@@ -57,7 +64,11 @@ nonisolated enum DeclarationDecoder {
                 case ("Allowed", .object(let allowed)):
                     let before = ruleSet.allowedBinaries.count + ruleSet.deniedBinaries.count
                     let appsBefore = ruleSet.allowedApps.count + ruleSet.deniedApps.count
+                    let allowedAppsBefore = ruleSet.allowedApps.count
+                    let allowedBinariesBefore = ruleSet.allowedBinaries.count
                     decodeAllowed(allowed, into: &ruleSet, parts: &parts, dropped: &dropped, hasIOSKeys: &hasIOSKeys, hasMacKeys: &hasMacKeys)
+                    if ruleSet.allowedApps.count > allowedAppsBefore { allowListSources["AllowedApps", default: 0] += 1 }
+                    if ruleSet.allowedBinaries.count > allowedBinariesBefore { allowListSources["AllowedBinaries", default: 0] += 1 }
                     if ruleSet.allowedBinaries.count + ruleSet.deniedBinaries.count > before { binaryChannels.insert(channel) }
                     if ruleSet.allowedApps.count + ruleSet.deniedApps.count > appsBefore { appListChannels.insert(channel) }
                 case ("Privacy", .object(let privacy)):
@@ -81,6 +92,13 @@ nonisolated enum DeclarationDecoder {
             if key.hasPrefix("Allowed") {
                 notes.append("One of the combined declarations has \(key) with entries and another an empty \(key). Devices intersect allow lists, so together they allowed nothing; here the entries are kept and the empty list is dropped.")
             }
+        }
+
+        // Allow lists from several declarations: devices intersect them, the
+        // editor joins them, which allows more than the devices did.
+        let joinedAllowLists = ["AllowedApps", "AllowedBinaries"].filter { allowListSources[$0, default: 0] > 1 }
+        for key in joinedAllowLists {
+            notes.append("More than one of the combined declarations has \(key) with entries. Devices intersect allow lists, so only entries in every list were allowed; here the lists are joined. Remove what shouldn’t be allowed.")
         }
 
         let userChannel = DeclarationEncoder.userChannel
@@ -129,7 +147,7 @@ nonisolated enum DeclarationDecoder {
             notes.append(emptyListNote(key))
         }
         ruleSet.appListMode = ruleSet.deniedApps.isEmpty && (!ruleSet.allowedApps.isEmpty || ruleSet.hasEmptyList("AllowedApps")) ? .allow : .deny
-        return Result(ruleSet: ruleSet, notes: notes, droppedEmptyLists: droppedEmptyLists)
+        return Result(ruleSet: ruleSet, notes: notes, droppedEmptyLists: droppedEmptyLists, joinedAllowLists: joinedAllowLists)
     }
 
     /// Keeps a member the editor doesn't interpret; one whose key is already

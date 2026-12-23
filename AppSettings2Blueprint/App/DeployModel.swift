@@ -85,6 +85,9 @@ final class DeployModel {
             if decoded.droppedEmptyLists.contains("AllowedBinaries") {
                 return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): one App Settings declaration has AllowedBinaries with entries and another an empty AllowedBinaries. Devices intersect allow lists, so together they allow no binary."
             }
+            if decoded.joinedAllowLists.contains("AllowedBinaries") {
+                return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): more than one App Settings declaration has AllowedBinaries. Devices intersect allow lists, so only binaries on every list are allowed, and the recommended baseline counts only if every list has it."
+            }
             guard ruleSet.isMissingAllowListBaseline else { return nil }
             let missing = [
                 ruleSet.alwaysAllowManagedApps == true ? nil : "AlwaysAllowManagedApps isn’t true",
