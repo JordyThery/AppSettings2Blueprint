@@ -10,4 +10,4 @@ Nothing is planned. These are unscheduled ideas, researched in October 2026 and 
 
 ## Code clean-ups (unscheduled)
 
-- Use JTKit's `BlueprintDetail.isUnchangedInStepsAndScope(in:)` and `Blueprints.startDeployment(id:check:)` (JTKit 1.4.0, made from this app) instead of the app's own copies in `BlueprintWriter` and `DeployModel`.
+- Use JTKit's `BlueprintDetail.isUnchangedInStepsAndScope(in:)` and `Blueprints.startDeployment(id:check:)` (JTKit 1.4.0, made from this app) instead of the app's own copies in `BlueprintWriter` and `DeployModel`. `startDeployment` also records the deployment baseline, which the app's own deploy call leaves unset: if Jamf's answer had no `lastDeployment` for a Blueprint that was already Deployed, the first check might read as Succeeded at once (not seen; check against a tenant).
