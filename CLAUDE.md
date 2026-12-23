@@ -46,7 +46,7 @@ Extend JTKit instead of adding another copy. If something here would be useful t
 - Deploy fetches the Blueprint again just before the POST; if `updated`, steps or scope differ from what was confirmed, it shows the confirmation again, unconfirmed.
 - Never send `divisionId`. Division-assigned Blueprints are read-only (JTKit's `DIVISION_PATCH_NOT_ALLOWED`).
 - The allow-list permits only GET, `POST /auth/token`, Blueprint create, PATCH and deploy. Never add DELETE or undeploy.
-- Writing never deploys. Deploy needs a confirmation listing groups and device count, and a second one for a macOS allow list without `AlwaysAllowManagedApps` or the Apple-signed baseline (an empty `AllowedBinaries` counts: it allows nothing), for `AllowedBinaries` in more than one declaration of a component (devices intersect them), and for an empty `AllowedApps` (it hides every app). Removing groups from a deployed Blueprint needs an extra confirmation.
+- Writing never deploys. Deploy needs a confirmation listing groups and device count, and a second one for a macOS allow list without `AlwaysAllowManagedApps` or the Apple-signed baseline (an empty `AllowedBinaries` counts: it allows nothing), for `AllowedBinaries` or `AllowedApps` in more than one declaration of a component (devices intersect them), and for an empty `AllowedApps` (it hides every app). Removing groups from a deployed Blueprint needs an extra confirmation.
 - Edit Scope sends only the scope, after the same checks and backup, and verifies the steps are unchanged.
 
 ## Verified Jamf behavior

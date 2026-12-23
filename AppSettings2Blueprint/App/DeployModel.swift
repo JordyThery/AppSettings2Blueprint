@@ -71,7 +71,8 @@ final class DeployModel {
     }
 
     /// macOS allow lists in this Blueprint that lack AlwaysAllowManagedApps or the
-    /// Apple-signed baseline, and empty allow lists (which allow nothing), read
+    /// Apple-signed baseline, empty allow lists (which allow nothing) and allow
+    /// lists joined from several declarations (devices intersect them), read
     /// from what is on the server (what gets deployed).
     /// Every component with App Settings counts, also those this app doesn't edit.
     var allowListWarnings: [String] {
@@ -93,6 +94,9 @@ final class DeployModel {
             }
             if decoded.joinedAllowLists.contains("AllowedBinaries") {
                 return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): more than one App Settings declaration has AllowedBinaries. Devices intersect allow lists, so only binaries on every list are allowed, and the recommended baseline counts only if every list has it."
+            }
+            if decoded.joinedAllowLists.contains("AllowedApps") {
+                return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): more than one App Settings declaration has AllowedApps. Devices intersect allow lists, so only apps on every list can be shown or launched."
             }
             guard ruleSet.isMissingAllowListBaseline else { return nil }
             let missing = [

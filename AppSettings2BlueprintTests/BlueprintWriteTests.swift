@@ -543,6 +543,17 @@ struct DeployModelTests {
         #expect(model.allowListWarnings.first?.contains("intersect") == true)
     }
 
+    @Test("Two declarations with AllowedApps: devices intersect them, so deploying warns as for binaries")
+    func joinedAllowedAppsWarn() throws {
+        let first = #"{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedApps":["com.apple.mobilesafari","com.apple.mobilemail"]}},"channelType":"SYSTEM"}"#
+        let second = #"{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedApps":["com.apple.mobilesafari"]}},"channelType":"USER"}"#
+        let model = DeployModel(app: TestApp.model(), detail: try detail(declarations: "[\(first),\(second)]"))
+        #expect(model.allowListWarnings.count == 1)
+        #expect(model.allowListWarnings.first?.contains("AllowedApps") == true)
+        model.isConfirmed = true
+        #expect(model.blockingReason != nil)
+    }
+
     @Test("An empty AllowedApps hides every app: it needs the second confirmation too")
     func emptyAllowedAppsNeedsASecondConfirmation() throws {
         let model = DeployModel(app: TestApp.model(), detail: try detail(declarations: #"[{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedApps":[]}},"channelType":"SYSTEM"}]"#))
