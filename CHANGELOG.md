@@ -13,6 +13,7 @@
 - The editor warns about a TeamID that isn’t a team identifier (10 uppercase letters and digits, or *APPLE*), such as a pasted certificate name, which would never match.
 - An empty **AllowedApps** list now gets an editor warning, and deploying it asks for the extra allow list confirmation, as an empty AllowedBinaries does: it hides every app.
 - **Local Mac Apps** accepts a dropped symbolic link to an executable, such as a command in Homebrew’s bin folder, instead of refusing it as not an app.
+- When Jamf refuses the sign-in, the message now says plainly that the client ID or secret isn’t accepted; the technical details are in the activity log.
 
 ## 1.3.3 — 2026-12-03
 
