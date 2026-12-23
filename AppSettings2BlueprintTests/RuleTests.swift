@@ -238,6 +238,15 @@ struct DeclarationCodingTests {
         #expect(macDecoded.ruleSet.platform == .macOS, "composed identifiers stay macOS")
     }
 
+    /// Accessibility exists only on macOS: permission defaults on USER that
+    /// set it stay macOS, even with plain bundle IDs as keys.
+    @Test func permissionDefaultsWithAccessibilityStayMacOS() throws {
+        let declaration = try LosslessJSON(string: #"{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Privacy":{"PermissionDefaults":{"com.example.tool":{"OrganizationJustification":"Remote support.","Accessibility":"Allow"}}}},"channelType":"USER"}"#)
+        let decoded = DeclarationDecoder.decode(declarations: [declaration])
+        #expect(decoded.ruleSet.platform == .macOS)
+        #expect(!decoded.ruleSet.isSharedIPad)
+    }
+
     /// Shared iPad only applies to iOS; switching to macOS ignores the flag.
     @Test func sharedIPadIsIgnoredOnMacOS() {
         var ruleSet = macRuleSet()

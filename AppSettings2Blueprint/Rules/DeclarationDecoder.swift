@@ -116,8 +116,12 @@ nonisolated enum DeclarationDecoder {
             // Neither app lists nor binaries. macOS permission defaults use
             // composed identifiers (which would have set hasMacKeys), so
             // permission defaults on USER with plain bundle IDs are the Shared
-            // iPad form; any other USER declaration is most likely macOS.
-            if privacyChannels.contains(userChannel) {
+            // iPad form, unless they set Accessibility, which exists only on
+            // macOS. Any other USER declaration is most likely macOS.
+            let setsMacOnlyPermission = ruleSet.permissionDefaults.contains {
+                $0.values[PermissionKey.accessibility.rawValue] != nil
+            }
+            if privacyChannels.contains(userChannel) && !setsMacOnlyPermission {
                 ruleSet.platform = .iOS
             } else {
                 ruleSet.platform = seenChannels.contains(userChannel) ? .macOS : .iOS
