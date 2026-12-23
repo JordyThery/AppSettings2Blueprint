@@ -124,22 +124,39 @@ private struct BlueprintDetailPane: View {
     @State private var isShowingBackups = false
     @State private var isDeploying = false
     @State private var isEditingScope = false
+    /// The detail a sheet was opened with. The sheets hang on the pane, not on
+    /// the loaded detail: Refresh Blueprints drops a copy Jamf shows as changed
+    /// and fetches it again, which must not close a sheet mid-deploy.
+    @State private var sheetDetail: JamfPlatform.BlueprintDetail?
 
     var body: some View {
+        content
+            .sheet(isPresented: $isShowingBackups) {
+                if let sheetDetail { RestoreBackupSheet(detail: sheetDetail) }
+            }
+            .sheet(isPresented: $isDeploying) {
+                if let sheetDetail { DeployConfirmationSheet(app: model, detail: sheetDetail) }
+            }
+            .sheet(isPresented: $isEditingScope) {
+                if let sheetDetail { EditScopeSheet(app: model, detail: sheetDetail) }
+            }
+    }
+
+    @ViewBuilder private var content: some View {
         if let detail = model.details[blueprintID] {
             VStack(spacing: 0) {
                 HStack(alignment: .top) {
                     BlueprintHeader(detail: detail)
                     Button("Reload", systemImage: "arrow.clockwise") { model.loadDetail(id: blueprintID) }
                         .disabled(model.loadingDetailIDs.contains(blueprintID))
-                    Button("Backups…", systemImage: "clock.arrow.circlepath") { isShowingBackups = true }
+                    Button("Backups…", systemImage: "clock.arrow.circlepath") { sheetDetail = detail; isShowingBackups = true }
                         .help("Backups written before each change; restore one")
                     if !model.isJamfSchool {
-                        Button("Edit Scope…", systemImage: "person.3") { isEditingScope = true }
+                        Button("Edit Scope…", systemImage: "person.3") { sheetDetail = detail; isEditingScope = true }
                             .help(model.isReadOnly(detail) ? "This Blueprint is assigned to a division and can’t be changed through the API" : "Choose the device groups this Blueprint is scoped to")
                             .disabled(model.isReadOnly(detail))
                     }
-                    Button("Deploy…", systemImage: "paperplane") { isDeploying = true }
+                    Button("Deploy…", systemImage: "paperplane") { sheetDetail = detail; isDeploying = true }
                         .help(detail.scopeDeviceGroups.isEmpty ? "The Blueprint has no device groups in scope" : "Deploy this Blueprint to its scope, after a confirmation")
                         .disabled(detail.scopeDeviceGroups.isEmpty)
                 }
@@ -150,24 +167,15 @@ private struct BlueprintDetailPane: View {
                 Divider()
                 RawJSONView(detail: detail)
             }
-            .sheet(isPresented: $isShowingBackups) {
-                RestoreBackupSheet(detail: detail)
-            }
-            .sheet(isPresented: $isDeploying) {
-                DeployConfirmationSheet(app: model, detail: detail)
-            }
-            .sheet(isPresented: $isEditingScope) {
-                EditScopeSheet(app: model, detail: detail)
-            }
             // Blueprint menu commands, also when they opened this pane.
             .onChange(of: model.blueprintCommand, initial: true) {
                 // Only a command chosen for this Blueprint.
                 guard let command = model.takeBlueprintCommand(for: blueprintID) else { return }
                 switch command {
                 case .reload: model.loadDetail(id: blueprintID)
-                case .backups: isShowingBackups = true
-                case .editScope: if !model.isJamfSchool && !model.isReadOnly(detail) { isEditingScope = true }
-                case .deploy: if !detail.scopeDeviceGroups.isEmpty { isDeploying = true }
+                case .backups: sheetDetail = detail; isShowingBackups = true
+                case .editScope: if !model.isJamfSchool && !model.isReadOnly(detail) { sheetDetail = detail; isEditingScope = true }
+                case .deploy: if !detail.scopeDeviceGroups.isEmpty { sheetDetail = detail; isDeploying = true }
                 }
             }
         } else if let error = model.detailErrors[blueprintID] {
