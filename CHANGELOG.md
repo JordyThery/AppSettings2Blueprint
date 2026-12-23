@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Edit Scope**: when the scope was changed in Jamf in the meantime, Back now starts from the new scope and keeps only your own changes, so groups another admin added are no longer removed. A removal must be confirmed again.
 - Restoring a backup no longer removes older backups first, so with a retention other than Forever the backup you restore stays available, also when Jamf refuses the restore. Old backups are now removed after a write or scope change that Jamf confirmed.
 
 ## 1.3.3 — 2026-12-03

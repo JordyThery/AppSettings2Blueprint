@@ -104,6 +104,20 @@ final class EditScopeModel {
         return nil
     }
 
+    /// Another admin changed the Blueprint: start from its scope as it is now
+    /// and keep only this sheet's own changes (groups ticked or unticked
+    /// relative to the scope it was opened with). A group the other admin
+    /// added therefore stays in scope instead of becoming a removal, and an
+    /// earlier acknowledgement of a removal no longer counts.
+    func rebase(onto latest: JamfPlatform.BlueprintDetail) {
+        let old = Set(detail.scopeDeviceGroups)
+        let additions = selected.subtracting(old)
+        let removals = old.subtracting(selected)
+        detail = latest
+        selected = Set(latest.scopeDeviceGroups).union(additions).subtracting(removals)
+        acknowledgesRemoval = false
+    }
+
     func save() {
         guard blockingReason == nil else { return }
         phase = .saving
@@ -128,7 +142,7 @@ final class EditScopeModel {
                 app.readOnlyBlueprintIDs.insert(detail.id)
             }
             if case let BlueprintWriter.WriteError.changedOnServer(_, _, _, latest) = error {
-                detail = latest
+                rebase(onto: latest)
                 app.storeDetail(latest, generation: connectionGeneration)
             }
             phase = .failed(error.localizedDescription)
