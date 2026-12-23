@@ -33,6 +33,8 @@ It isn’t a policy advisor: it shows what each identifier matches; you decide w
 
 Download the latest notarized build from [Releases](https://github.com/JordyThery/AppSettings2Blueprint/releases/latest), unzip it, and move **AppSettings2Blueprint.app** to `/Applications`. The app checks for new releases once a day; **Check for Updates…** in the app menu checks right away.
 
+## Demo Mode
+
 To look around first, choose **Demo Mode** in the connection picker or the Connection menu (or **Try Demo Mode** when no connection is set up). It shows a sample organization’s Blueprints and device groups; writes and deployments work on the sample data only, nothing is sent to Jamf, and window titles end in “— Demo”. App Store lookups still contact Apple, and backups made in Demo Mode go to a temporary folder. **Test Connection** always uses the real connection, even in Demo Mode. Choosing a saved connection, in the picker, the Connection menu or with **Use This Connection** in Settings, leaves Demo Mode.
 
 ![A local app inspection showing per-slice signing details](docs/screenshot-localapps.png)
@@ -43,7 +45,7 @@ To look around first, choose **Demo Mode** in the connection picker or the Conne
 2. Collect identifiers under **Lookup** and add them to the rule set.
 3. Build the rules in the **Editor**; the JSON preview shows the declarations that will be written.
 4. Click **Write to Jamf…**, choose a new or an existing Blueprint, review the diff and write.
-5. Deploy from the write sheet or from **Jamf › Blueprints › Deploy…**. **Edit Scope…** in the same place changes a Blueprint’s device groups. **Fetch by ID** in the toolbar loads one Blueprint by its ID.
+5. Deploy from the write sheet, or select the Blueprint under **Blueprints** in the sidebar and click **Deploy…** (also **Blueprint › Deploy…**, ⇧⌘D). **Edit Scope…** in the same place changes a Blueprint’s device groups. **Fetch by ID** in the toolbar loads one Blueprint by its ID.
 
 The editor’s buttons are also in the **File** menu: New macOS Rule Set (⌘N), New iOS / iPadOS Rule Set (⌥⌘N), Open Rule Set… (⌘O), Save Rule Set… (⌘S) and Import CSV… (⇧⌘I). The **Blueprint** menu has Write to Jamf… (⇧⌘J) and, for the selected Blueprint, Reload Blueprint (⌥⌘R), Edit Scope…, Backups… and Deploy… (⇧⌘D). Refresh Blueprints is ⌘R. The **View** menu switches sections: App Store (⌘1), Apple Built-in Apps (⌘2), Local Mac Apps (⌘3), Editor (⌘4) and Blueprints (⌘5). The Write to Jamf, Edit Scope and Restore from Backup sheets can be resized.
 
@@ -115,7 +117,7 @@ The Lookup section needs no Jamf permissions and no macOS privacy permission: th
 
 ## Building
 
-Open `AppSettings2Blueprint.xcodeproj` in Xcode 27 or later and build the `AppSettings2Blueprint` scheme (⌘R). The app’s only package dependency is [JTKit](https://github.com/JordyThery/JTKit), the shared package of these apps; Xcode fetches it on first build. Resolving it also downloads Microsoft’s MSAL, which JTKit uses for Intune sign-in and which this app doesn’t link or ship. Unit tests (Swift Testing) run with ⌘U; UI tests with `Scripts/run-ui-tests.sh`, which writes a failing test’s UI hierarchy to `/tmp/as2b-uidump.txt` and exports screenshots to `/tmp/as2b-uitest-attachments`.
+Open `AppSettings2Blueprint.xcodeproj` in Xcode 27 or later and build the `AppSettings2Blueprint` scheme (⌘R). The app’s only package dependency is [JTKit](https://github.com/JordyThery/JTKit), the shared package of these apps; Xcode fetches it on first build. Resolving it also downloads Microsoft’s MSAL, which JTKit uses for Intune sign-in and which this app doesn’t link or ship. Unit tests (Swift Testing) run with ⌘U; UI tests with `Scripts/run-ui-tests.sh`.
 
 ## Credits
 
