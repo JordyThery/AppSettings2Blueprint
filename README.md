@@ -65,7 +65,7 @@ The Jamf Platform API applies Blueprint updates as a JSON merge-patch, which rep
 - When Jamf asks the app to wait before trying again (at most 60 seconds), the sheet shows the wait with **Stop**, which ends only that sheet’s wait. Stopping sends nothing more; a request that may already have reached Jamf is reported as such, with Close only. Results that arrive after you switched connections are shown in their sheet only.
 - `divisionId` is never sent; division-assigned Blueprints are read-only.
 - **Edit Scope…** sends only the scope, after the same checks and backup (including that nobody changed the scope since the sheet opened), and verifies that the steps are unchanged. Removing groups from a deployed Blueprint needs an extra confirmation.
-- Writing never deploys. Deploying needs a confirmation listing the device groups and device count, and a second one for a macOS allow list without `AlwaysAllowManagedApps` or the Apple-signed baseline. Just before deploying, the Blueprint is fetched again; if its scope or steps changed since the confirmation, nothing is deployed and the confirmation is shown again.
+- Writing never deploys. Deploying needs a confirmation listing the device groups and device count, and a second one for a macOS allow list without `AlwaysAllowManagedApps` or the Apple-signed baseline, or for an allow list that allows nothing. Just before deploying, the Blueprint is fetched again; if its scope or steps changed since the confirmation, nothing is deployed and the confirmation is shown again.
 - The HTTP layer refuses everything except GET, `POST /auth/token`, Blueprint create, update and deploy. No DELETE, no undeploy; deploy is retried on 429 only.
 
 ## Network
