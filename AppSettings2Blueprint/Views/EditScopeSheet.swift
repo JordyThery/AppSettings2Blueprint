@@ -47,10 +47,10 @@ struct EditScopeSheet: View {
             case .uncertain(let message):
                 // The scope may have changed: no Back to send it again.
                 VStack(alignment: .leading, spacing: 12) {
-                    Label("Scope Changed, Not Verified", systemImage: "exclamationmark.triangle.fill")
+                    Label("Scope Change Not Verified", systemImage: "exclamationmark.triangle.fill")
                         .font(.title3.weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
-                        .announcesOnAppear("Scope Changed, Not Verified")
+                        .announcesOnAppear("Scope Change Not Verified")
                         .labelStyle(.tintedIcon(.orange))
                     Text(message)
                         .textSelection(.enabled)

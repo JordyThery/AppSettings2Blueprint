@@ -434,10 +434,10 @@ private struct UncertainWriteView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Written, Not Verified", systemImage: "exclamationmark.triangle.fill")
+            Label("Write Not Verified", systemImage: "exclamationmark.triangle.fill")
                 .font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
-                .announcesOnAppear("Written, Not Verified")
+                .announcesOnAppear("Write Not Verified")
                 .labelStyle(.tintedIcon(.orange))
             Text(message)
                 .textSelection(.enabled)

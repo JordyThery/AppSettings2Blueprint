@@ -61,6 +61,8 @@ final class DeployModel {
         }
     }
 
+    /// The sum of the groups' member counts at their last load: a device in
+    /// two groups counts twice, so it is an upper bound ("up to N devices").
     /// Nil when any group's member count is unknown.
     var deviceCount: Int? {
         let counts = groups.map(\.memberCount)

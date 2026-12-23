@@ -173,7 +173,9 @@ private struct ConfirmView: View {
 
             Toggle(isOn: $model.isConfirmed) {
                 if let count = model.deviceCount {
-                    Text("I confirm deploying “\(detail.overview.name)” to ^[\(count) device](inflect: true).")
+                    // The sum of the groups' member counts: a device in two
+                    // groups counts twice, so this is an upper bound.
+                    Text("I confirm deploying “\(detail.overview.name)” to up to ^[\(count) device](inflect: true).")
                 } else {
                     Text("I confirm deploying “\(detail.overview.name)” to the groups above.")
                 }

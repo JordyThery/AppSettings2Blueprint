@@ -55,7 +55,7 @@ struct ReviewChangesSheet: View {
                         .buttonStyle(.link)
                 }
                 .font(.caption)
-                Text("Writing sends PATCH with only {\"steps\": [...]}, the complete array, as application/merge-patch+json. The Blueprint is checked for changes once more first, then read back and compared. It shows Out of Date until deployed; deploying is a separate step.")
+                Text("Writing sends PATCH with only {\"steps\": [...]}, the complete array, as application/merge-patch+json. The Blueprint is checked for changes once more first, then read back and compared. A deployed Blueprint then shows Out of Date until it’s deployed again; a never-deployed one stays Not Deployed. Deploying is a separate step.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
