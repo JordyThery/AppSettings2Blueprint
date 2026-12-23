@@ -14,6 +14,7 @@
 - An empty **AllowedApps** list now gets an editor warning, and deploying it asks for the extra allow list confirmation, as an empty AllowedBinaries does: it hides every app.
 - **Local Mac Apps** accepts a dropped symbolic link to an executable, such as a command in Homebrew’s bin folder, instead of refusing it as not an app.
 - When Jamf refuses the sign-in, the message now says plainly that the client ID or secret isn’t accepted; the technical details are in the activity log.
+- **Settings › Connections** now lists blueprints:create and blueprints:deploy as optional permissions, needed only to write to a new Blueprint and to deploy from the app.
 
 ## 1.3.3 — 2026-12-03
 

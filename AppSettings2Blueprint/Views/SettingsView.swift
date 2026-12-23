@@ -15,7 +15,7 @@ struct ConnectionsTab: View {
             services: [.jamfPlatform],
             allowsChangingService: false,
             roles: [.active(selection: $store.selectedProfileID, demo: model.demoChoice)],
-            footer: "Requires an API client with blueprints:read, blueprints:create, blueprints:update, blueprints:deploy and device-groups:read. Load Environments lists the environments an organization-scope integration can see; otherwise copy the Environment ID from the integration’s details in Jamf Account. The client secret is stored in your login Keychain.",
+            footer: "Requires an API client with blueprints:read, blueprints:update and device-groups:read. Add blueprints:create to write to a new Blueprint and blueprints:deploy to deploy from the app. Load Environments lists the environments an organization-scope integration can see; otherwise copy the Environment ID from the integration’s details in Jamf Account. The client secret is stored in your login Keychain.",
             newRecord: { _ in store.newProfile() },
             didDelete: { _ in store.profileWasDeleted() },
             test: { profile, typed in try await model.testConnection(profile, typedSecret: typed[.main]) },
