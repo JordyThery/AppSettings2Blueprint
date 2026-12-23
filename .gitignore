@@ -8,3 +8,16 @@ xcuserdata/
 # Built copies of the app
 *.app/
 hig-review/
+
+# Keys and certificates, never committed
+*.p8
+*.pem
+*.p12
+*.mobileprovision
+.env
+
+# Release zips, test results and archives
+*.zip
+*.xcresult
+*.xcarchive
+*.profraw
