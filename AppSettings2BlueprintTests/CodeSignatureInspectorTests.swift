@@ -185,6 +185,15 @@ struct MachOSlicesTests {
         #expect(MachOSlices.slices(at: text).isEmpty)
     }
 
+    @Test("A symbolic link to an executable is read through, as Homebrew's bin folder holds them")
+    func symbolicLinkToExecutable() throws {
+        let link = FileManager.default.temporaryDirectory.appending(path: "as2b-link-\(UUID().uuidString)")
+        try FileManager.default.createSymbolicLink(atPath: link.path(percentEncoded: false), withDestinationPath: "/bin/ls")
+        defer { try? FileManager.default.removeItem(at: link) }
+        #expect(!MachOSlices.slices(at: link).isEmpty)
+        #expect(LocalAppScanner.entry(for: link) != nil)
+    }
+
     @Test func matchesLipoForSafari() throws {
         let executable = "/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari"
         try #require(FileManager.default.fileExists(atPath: executable))

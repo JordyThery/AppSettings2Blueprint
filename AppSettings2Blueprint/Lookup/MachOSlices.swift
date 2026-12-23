@@ -31,6 +31,9 @@ nonisolated enum MachOSlices {
     /// Returns the slices of the Mach-O file at `url`, in file order, or an empty
     /// array when the file is not a Mach-O executable.
     static func slices(at url: URL) -> [MachOSlice] {
+        // A symbolic link (Homebrew's bin folder) is read through: resource
+        // values describe the link itself, which is never a regular file.
+        let url = url.resolvingSymlinksInPath()
         // A FIFO or device file would block the read; only regular files can be Mach-O.
         guard (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true,
               let handle = try? FileHandle(forReadingFrom: url) else { return [] }
