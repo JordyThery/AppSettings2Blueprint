@@ -368,18 +368,16 @@ final class AppModel {
         }
     }
 
-    /// A writer for the current connection that backs up into `backupRoot`,
-    /// then removes backups older than the retention allows.
+    /// A writer for the current connection that backs up into `backupRoot`
+    /// and, after a verified write or scope change, removes backups older than
+    /// the retention allows (never during a restore: see `pruneBackups`).
     /// - Parameter waits: the sheet's own waits; nil uses the shared client.
     func makeWriter(waits: RequestWaits? = nil) throws -> BlueprintWriter {
         var writer = BlueprintWriter(service: try waits.map(service(waits:)) ?? currentService())
         let root = backupRoot
         let retention = backupRetention
-        writer.backup = { detail in
-            let url = try BackupStore.backUp(detail, root: root)
-            BackupStore.prune(retention, root: root)
-            return url
-        }
+        writer.backup = { detail in try BackupStore.backUp(detail, root: root) }
+        writer.pruneBackups = { BackupStore.prune(retention, root: root) }
         return writer
     }
 

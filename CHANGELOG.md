@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Restoring a backup no longer removes older backups first, so with a retention other than Forever the backup you restore stays available, also when Jamf refuses the restore. Old backups are now removed after a write or scope change that Jamf confirmed.
+
 ## 1.3.3 — 2026-12-03
 
 - Requests to Jamf identify AppSettings2Blueprint by name and version, as Jamf recommends.

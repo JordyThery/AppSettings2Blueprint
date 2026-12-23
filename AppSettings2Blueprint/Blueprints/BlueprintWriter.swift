@@ -121,6 +121,13 @@ nonisolated struct BlueprintWriter: Sendable {
     let service: JamfPlatform.Blueprints
     /// Writes the full blueprint JSON before a PATCH; injectable for tests.
     var backup: @Sendable (JamfPlatform.BlueprintDetail) throws -> URL = { try BackupStore.write($0) }
+    /// Removes backups the retention no longer keeps. Runs only after a write
+    /// or scope change was verified, never in the backup step itself: a prune
+    /// there would remove the very backup a restore is about to send (it is no
+    /// longer the newest once the fresh backup is written), before the PATCH
+    /// that may still fail. A restore doesn't prune at all, so the backup the
+    /// admin picked stays listed; the next write prunes.
+    var pruneBackups: @Sendable () -> Void = {}
 
     // MARK: Existing blueprint
 
@@ -151,7 +158,9 @@ nonisolated struct BlueprintWriter: Sendable {
             try await service.patchSteps(id: prepared.blueprintID, steps: prepared.edit.steps)
         }
         let readBack = try await readBack(id: prepared.blueprintID, name: prepared.name, action: .steps)
-        return verify(readBack: readBack, sentSteps: prepared.edit.steps, componentPath: prepared.edit.componentPath, created: false)
+        let result = verify(readBack: readBack, sentSteps: prepared.edit.steps, componentPath: prepared.edit.componentPath, created: false)
+        if result.isVerified { pruneBackups() }
+        return result
     }
 
     // MARK: Restore
@@ -206,6 +215,7 @@ nonisolated struct BlueprintWriter: Sendable {
         if !(readBack.steps ?? .null).isSemanticallyEqual(to: latest.steps ?? .null) {
             problems.append("The Blueprint’s steps changed, although only the scope was sent. Compare them with the backup.")
         }
+        if problems.isEmpty { pruneBackups() }
         return ScopeChangeResult(
             detail: readBack, previousGroups: latest.scopeDeviceGroups, backupURL: backupURL, problems: problems
         )
