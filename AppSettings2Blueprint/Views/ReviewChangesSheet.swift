@@ -21,6 +21,11 @@ struct ReviewChangesSheet: View {
                     .foregroundStyle(.secondary)
                 Text(othersText(edit))
                     .font(.callout)
+                if let note = prepared.maskedNote {
+                    Text(note)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding()
 

@@ -15,6 +15,14 @@ nonisolated struct PreparedWrite: Sendable {
     var blueprintID: String { latest.id }
     var name: String { latest.overview.name }
     var changedLineCount: Int { diff.count { $0.kind != .unchanged } }
+
+    /// For the review, when another component holds a password Jamf returns
+    /// masked: the write sends it back unchanged, and Jamf keeps the stored one.
+    var maskedNote: String? {
+        let names = BlueprintWriter.payloadNames(latest.maskedValues)
+        guard !names.isEmpty else { return nil }
+        return "Jamf hides the password in \(names.count == 1 ? "payload" : "payloads") \(BlueprintWriter.quoted(names)) and keeps the stored one."
+    }
 }
 
 /// What the read-back after a write showed.
@@ -57,6 +65,11 @@ nonisolated struct BlueprintWriter: Sendable {
         case noScope(name: String)
         case emptyScope
         case notAnArray
+        /// The backup holds payloads with a password Jamf returns masked that
+        /// the Blueprint no longer holds there: the payload is gone (no
+        /// longer with the same identifier), or it no longer has a masked
+        /// value at the same key.
+        case maskedNotInBlueprint(name: String, payloads: [String])
         /// The write request succeeded, but reading the Blueprint back failed.
         case notVerified(name: String, id: String, action: Action, reason: String)
         /// The write request was sent but got no clear answer: Jamf may or may
@@ -87,6 +100,8 @@ nonisolated struct BlueprintWriter: Sendable {
                 "A Blueprint’s scope needs at least one device group."
             case .notAnArray:
                 "The new steps aren’t an array, so nothing was sent: a partial PATCH would replace the Blueprint’s steps."
+            case let .maskedNotInBlueprint(name, payloads):
+                "The backup doesn’t hold the password in \(payloads.count == 1 ? "payload" : "payloads") \(BlueprintWriter.quoted(payloads)): Jamf hides it, and “\(name)” no longer holds it there, so Jamf would refuse the restore. Nothing was sent. Set up the password in Jamf instead."
             case let .notVerified(name, id, action, reason):
                 switch action {
                 case .create:
@@ -174,6 +189,8 @@ nonisolated struct BlueprintWriter: Sendable {
         try checkUnchanged(loaded: loaded, latest: latest)
         if latest.isDivisionLocked { throw WriteError.readOnly(name: latest.overview.name) }
         if latest.scopeDeviceGroups.isEmpty { throw WriteError.noScope(name: latest.overview.name) }
+        let missing = Self.maskedPayloadsMissing(backup: backupDetail, latest: latest)
+        if !missing.isEmpty { throw WriteError.maskedNotInBlueprint(name: latest.overview.name, payloads: missing) }
         _ = try backup(latest)
         try await send(name: latest.overview.name, action: .restore) {
             try await service.patchSteps(id: loaded.id, steps: steps)
@@ -185,6 +202,34 @@ nonisolated struct BlueprintWriter: Sendable {
             problems: same ? [] : ["The steps Jamf returned differ from the backup’s steps."],
             created: false
         )
+    }
+
+    /// A backup holds a masked password as the mask, not the password: Jamf
+    /// keeps the stored one only for a payload with the same
+    /// `payloadIdentifier` that still holds it, and refuses the mask
+    /// anywhere else. The names of the backup's masked payloads the
+    /// Blueprint no longer holds that way: gone, or without a masked value
+    /// at the same key.
+    static func maskedPayloadsMissing(backup: JamfPlatform.BlueprintDetail, latest: JamfPlatform.BlueprintDetail) -> [String] {
+        // the Blueprint's masked values now, by payload identifier and key
+        let held = Set(latest.maskedValues.compactMap { location in
+            location.payloadIdentifier.map { "\($0)\u{0}\(location.key)" }
+        })
+        return payloadNames(backup.maskedValues.filter { location in
+            guard let identifier = location.payloadIdentifier else { return true }
+            return !held.contains("\(identifier)\u{0}\(location.key)")
+        })
+    }
+
+    /// Each payload's name once, in order.
+    static func payloadNames(_ locations: [JamfPlatform.MaskedValues.Location]) -> [String] {
+        var names = [String]()
+        for name in locations.map(\.payloadName) where !names.contains(name) { names.append(name) }
+        return names
+    }
+
+    static func quoted(_ names: [String]) -> String {
+        names.map { "“\($0)”" }.joined(separator: ", ")
     }
 
     // MARK: Scope
