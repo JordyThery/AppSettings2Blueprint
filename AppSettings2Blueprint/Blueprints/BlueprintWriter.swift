@@ -70,6 +70,10 @@ nonisolated struct BlueprintWriter: Sendable {
         /// longer with the same identifier), or it no longer has a masked
         /// value at the same key.
         case maskedNotInBlueprint(name: String, payloads: [String])
+        /// The Blueprint holds a password Jamf returns masked that the backup
+        /// doesn't have, and the restore wasn't confirmed for exactly those
+        /// payloads: restoring would remove the password for good.
+        case maskedWouldBeRemoved(name: String, payloads: [String])
         /// The write request succeeded, but reading the Blueprint back failed.
         case notVerified(name: String, id: String, action: Action, reason: String)
         /// The write request was sent but got no clear answer: Jamf may or may
@@ -102,6 +106,8 @@ nonisolated struct BlueprintWriter: Sendable {
                 "The new steps aren’t an array, so nothing was sent: a partial PATCH would replace the Blueprint’s steps."
             case let .maskedNotInBlueprint(name, payloads):
                 "The backup doesn’t hold the password in \(payloads.count == 1 ? "payload" : "payloads") \(BlueprintWriter.quoted(payloads)): Jamf hides it, and “\(name)” no longer holds it there, so Jamf would refuse the restore. Nothing was sent. Set up the password in Jamf instead."
+            case let .maskedWouldBeRemoved(name, payloads):
+                "“\(name)” now holds a password in \(payloads.count == 1 ? "payload" : "payloads") \(BlueprintWriter.quoted(payloads)) that the backup doesn’t have. Restoring would remove it, and the app can’t bring it back. Nothing was sent. Choose Restore again to confirm."
             case let .notVerified(name, id, action, reason):
                 switch action {
                 case .create:
@@ -182,7 +188,13 @@ nonisolated struct BlueprintWriter: Sendable {
 
     /// PATCHes the steps of a backup back, after the same concurrency check and a
     /// fresh backup of the current state.
-    func restore(_ saved: BlueprintBackup, loaded: JamfPlatform.BlueprintDetail) async throws -> WriteResult {
+    ///
+    /// - Parameter confirmedRemoving: the payloads the confirmation named as
+    ///   losing their hidden password (`maskedPayloadsRemoved`). When the
+    ///   restore would remove a hidden password from any other payload, it
+    ///   stops before the backup and the PATCH.
+    func restore(_ saved: BlueprintBackup, loaded: JamfPlatform.BlueprintDetail,
+                 confirmedRemoving: [String] = []) async throws -> WriteResult {
         let backupDetail = try BackupStore.load(saved)
         guard let steps = backupDetail.steps, steps.arrayValue != nil else { throw WriteError.notAnArray }
         let latest = try await service.detail(id: loaded.id)
@@ -191,6 +203,10 @@ nonisolated struct BlueprintWriter: Sendable {
         if latest.scopeDeviceGroups.isEmpty { throw WriteError.noScope(name: latest.overview.name) }
         let missing = Self.maskedPayloadsMissing(backup: backupDetail, latest: latest)
         if !missing.isEmpty { throw WriteError.maskedNotInBlueprint(name: latest.overview.name, payloads: missing) }
+        let removed = Self.maskedPayloadsRemoved(backup: backupDetail, latest: latest)
+        if !Set(removed).isSubset(of: confirmedRemoving) {
+            throw WriteError.maskedWouldBeRemoved(name: latest.overview.name, payloads: removed)
+        }
         _ = try backup(latest)
         try await send(name: latest.overview.name, action: .restore) {
             try await service.patchSteps(id: loaded.id, steps: steps)
@@ -219,6 +235,35 @@ nonisolated struct BlueprintWriter: Sendable {
             guard let identifier = location.payloadIdentifier else { return true }
             return !held.contains("\(identifier)\u{0}\(location.key)")
         })
+    }
+
+    /// The other way round: the names of the Blueprint's payloads that hold a
+    /// masked password now which the backup doesn't have at the same key
+    /// (the payload isn't in the backup, or has no password there).
+    /// Restoring sends the backup's steps, so Jamf deletes that password,
+    /// and no backup can bring it back: the one made just before the restore
+    /// holds the mask, not the password. A payload without an identifier is
+    /// compared by its place in the steps.
+    static func maskedPayloadsRemoved(backup: JamfPlatform.BlueprintDetail, latest: JamfPlatform.BlueprintDetail) -> [String] {
+        func place(_ location: JamfPlatform.MaskedValues.Location) -> String {
+            let payload = location.payloadIdentifier
+                ?? "#\(location.stepIndex).\(location.componentIndex).\(location.payloadIndex)"
+            return "\(payload)\u{0}\(location.key)"
+        }
+        let inBackup = Set(backup.maskedValues.map(place))
+        return payloadNames(latest.maskedValues.filter { !inBackup.contains(place($0)) })
+    }
+
+    /// The restore confirmation's message: what a restore does, and, when
+    /// it would remove a hidden password, which payload loses it and that
+    /// the app can't bring it back.
+    static func restoreMessage(backupDate: String?, removing payloads: [String]) -> String {
+        let base = "The Blueprint’s steps are replaced with those from \(backupDate ?? "the backup"). Deploy afterwards to apply them to devices."
+        guard !payloads.isEmpty else { return base }
+        let one = payloads.count == 1
+        return base + "\n\nThe Blueprint now holds \(one ? "a password in payload" : "passwords in payloads") \(quoted(payloads)) "
+            + "that this backup doesn’t have. Restoring removes \(one ? "that password" : "those passwords"), "
+            + "and the app can’t bring \(one ? "it" : "them") back: Jamf hides \(one ? "it" : "them"), so no backup holds \(one ? "it" : "them")."
     }
 
     /// Each payload's name once, in order.
