@@ -5,6 +5,11 @@
 #   Scripts/run-ui-tests.sh RuleBuilderUITests/testIOSAppList
 # The first run asks macOS to allow UI automation for Xcode's test runner.
 set -e
+# One UI test or release check at a time on this Mac, across all apps and sessions
+# (JTKit's shared lock): waits its turn. Without JTKit on this Mac it runs as is.
+TEST_LOCK="$HOME/Developer/JTKit/Scripts/test-lock.sh"
+[ -z "${JTKIT_TEST_LOCK_HELD:-}" ] && [ -x "$TEST_LOCK" ] && exec "$TEST_LOCK" "AppSettings2Blueprint UI tests" "$0" "$@"
+
 cd "$(dirname "$0")/.."
 WORK="$(mktemp -d /tmp/as2b-uitests.XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
