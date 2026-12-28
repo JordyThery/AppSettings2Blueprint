@@ -11,6 +11,9 @@ struct RestoreBackupSheet: View {
     @State private var backups: [BlueprintBackup] = []
     @State private var selection: BlueprintBackup.ID?
     @State private var isConfirming = false
+    /// The payloads whose hidden password the chosen backup doesn't have:
+    /// named in the confirmation, and what the restore was confirmed for.
+    @State private var removedPasswords: [String] = []
     @State private var isRestoring = false
     @State private var message: (text: String, isError: Bool)?
     /// The connection the sheet was opened for; nothing is sent after it changed.
@@ -80,7 +83,13 @@ struct RestoreBackupSheet: View {
                 Spacer()
                 Button("Close", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Restore…") { isConfirming = true }
+                Button("Restore…") {
+                    // Compared before asking, so the question names the
+                    // payloads that would lose their hidden password.
+                    removedPasswords = selectedBackup.flatMap { try? BackupStore.load($0) }
+                        .map { BlueprintWriter.maskedPayloadsRemoved(backup: $0, latest: current) } ?? []
+                    isConfirming = true
+                }
                     .keyboardShortcut(.defaultAction)
                     .disabled(selectedBackup == nil || isRestoring || model.isReadOnly(current))
             }
@@ -106,7 +115,9 @@ struct RestoreBackupSheet: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The Blueprint’s steps are replaced with those from \(selectedBackup?.date.formatted(date: .abbreviated, time: .standard) ?? "the backup"). Deploy afterwards to apply them to devices.")
+            Text(BlueprintWriter.restoreMessage(
+                backupDate: selectedBackup?.date.formatted(date: .abbreviated, time: .standard),
+                removing: removedPasswords))
         }
     }
 
@@ -114,11 +125,13 @@ struct RestoreBackupSheet: View {
         isRestoring = true
         message = nil
         let loaded = current
+        let confirmedRemoving = removedPasswords
         Task {
             defer { isRestoring = false }
             do {
                 guard model.connectionGeneration == connectionGeneration else { throw ConnectionChanged() }
-                let result = try await model.makeWriter(waits: waits).restore(backup, loaded: loaded)
+                let result = try await model.makeWriter(waits: waits).restore(backup, loaded: loaded,
+                                                                              confirmedRemoving: confirmedRemoving)
                 if let connectionGeneration { model.storeDetail(result.detail, generation: connectionGeneration) }
                 message = result.isVerified
                     ? ("Restored and verified. Devices receive the restored state at the next deployment.", false)
