@@ -227,7 +227,8 @@ struct DeclarationCodingTests {
         let decoded = DeclarationDecoder.decode(declarations: encoded, name: original.name)
         #expect(decoded.ruleSet.platform == .iOS)
         #expect(decoded.ruleSet.isSharedIPad)
-        #expect(decoded.notes.isEmpty)
+        #expect(decoded.notes.count == 1)
+        #expect(decoded.notes.first?.contains("Shared iPad or for a Mac") == true, "it can be a Mac's: the load note says so")
         #expect(DeclarationEncoder.declarations(for: decoded.ruleSet) == encoded)
 
         var mac = macRuleSet()
@@ -236,6 +237,7 @@ struct DeclarationCodingTests {
         mac.alwaysAllowManagedApps = nil
         let macDecoded = DeclarationDecoder.decode(declarations: DeclarationEncoder.declarations(for: mac))
         #expect(macDecoded.ruleSet.platform == .macOS, "composed identifiers stay macOS")
+        #expect(macDecoded.notes.isEmpty)
     }
 
     /// Accessibility exists only on macOS: permission defaults on USER that

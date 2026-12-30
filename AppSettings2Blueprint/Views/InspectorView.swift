@@ -134,6 +134,7 @@ private struct InspectionDetail: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(inspection.name)
                     .font(.title2.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
                     .textSelection(.enabled)
                 Text(inspection.path)
                     .font(.caption.monospaced())

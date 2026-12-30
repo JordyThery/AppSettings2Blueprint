@@ -1,21 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.3.4 — 2026-12-30
 
-- When a Blueprint holds a password Jamf hides, such as a Wi-Fi password, Review Changes says that Jamf keeps the stored one. Restoring a backup stops before writing when that payload is no longer in the Blueprint or no longer holds the password, as the backup holds asterisks, not the password. When the Blueprint holds such a password that the backup doesn’t have, the restore confirmation names the payload and says that restoring removes the password and the app can’t bring it back.
-- **Edit Scope**: when the scope was changed in Jamf in the meantime, Back now starts from the new scope and keeps only your own changes, so groups another admin added are no longer removed. A removal must be confirmed again.
-- Restoring a backup no longer removes older backups first, so with a retention other than Forever the backup you restore stays available, also when Jamf refuses the restore. Old backups are now removed after a write or scope change that Jamf confirmed.
-- When two App Settings declarations each have an allow list, opening them points out that devices allow only what is on every list while the editor joins them, and deploying such a Blueprint asks for the extra allow list confirmation.
-- A Shared iPad App Settings declaration that holds only permission defaults now opens as iOS / iPadOS with Shared iPad on, instead of as macOS.
-- An empty app or binary list kept from a Blueprint is now marked as an error when the rule set targets the other platform, and its tab stays visible so the list can be removed. Switching the platform of a rule set that holds only such a list now asks first.
-- **Refresh Blueprints** now also reloads the details of a Blueprint that changed in Jamf, so Load into Editor and Deploy no longer read the earlier copy.
-- The deploy confirmation now says “up to” the number of devices, as a device in more than one group is counted for each.
-- When Jamf didn’t answer clearly, the write and Edit Scope sheets are titled “Write Not Verified” and “Scope Change Not Verified”, as the change may or may not have been made. Review Changes no longer says a never-deployed Blueprint shows Out of Date after writing.
-- The editor warns about a TeamID that isn’t a team identifier (10 uppercase letters and digits, or *APPLE*), such as a pasted certificate name, which would never match.
-- An empty **AllowedApps** list now gets an editor warning, and deploying it asks for the extra allow list confirmation, as an empty AllowedBinaries does: it hides every app.
-- **Local Mac Apps** accepts a dropped symbolic link to an executable, such as a command in Homebrew’s bin folder, instead of refusing it as not an app.
-- When Jamf refuses the sign-in, the message now says plainly that the client ID or secret isn’t accepted; the technical details are in the activity log.
-- **Settings › Connections** now lists blueprints:create and blueprints:deploy as optional permissions, needed only to write to a new Blueprint and to deploy from the app.
+- **Edit Scope** no longer removes device groups another admin added in Jamf while you were editing. Going back starts from the current scope and keeps only your own changes.
+- **Restoring a backup** no longer deletes older backups first, so the backup you restore stays available if Jamf refuses it. The app also warns, or stops, when a restore would lose a password that Jamf hides, such as a Wi-Fi password.
+- **Refresh Blueprints** also reloads the details of Blueprints that changed in Jamf, so you no longer load or deploy an earlier copy.
+- **Deploying** asks for an extra confirmation when allow lists together, or an empty AllowedApps list, would block apps you didn’t intend to block. With many device groups, the Deploy and Cancel buttons stay in view.
+- When Jamf didn’t confirm a change, the app says it wasn’t verified instead of that it failed.
+- Permission defaults for Shared iPad open as Shared iPad instead of macOS. When they could also be for a Mac, a note says so.
+- The editor warns about a TeamID that can’t be valid, and marks empty lists that don’t belong to the chosen platform.
+- **Local Mac Apps** accepts dropped links to command-line tools, such as those Homebrew installs.
+- Clearer messages when Jamf refuses the sign-in, and **Settings › Connections** lists the optional permissions for creating and deploying Blueprints.
+- The smallest window now fits every section. Text contrast, field labels and VoiceOver support are improved.
 
 ## 1.3.3 — 2026-12-03
 

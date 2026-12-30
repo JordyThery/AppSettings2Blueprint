@@ -72,6 +72,7 @@ struct BlueprintHeader: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(detail.overview.name)
                     .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
                     .textSelection(.enabled)
                     .lineLimit(2)
                 Spacer(minLength: 4)

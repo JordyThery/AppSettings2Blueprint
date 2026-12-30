@@ -554,6 +554,19 @@ struct DeployModelTests {
         #expect(model.blockingReason != nil)
     }
 
+    @Test("AllowedApps with entries in one declaration and empty in another: together they allow no app, so deploying warns")
+    func emptyAllowedAppsNextToEntriesWarns() throws {
+        let entries = #"{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedApps":["com.apple.mobilesafari"]}},"channelType":"SYSTEM"}"#
+        let empty = #"{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedApps":[]}},"channelType":"SYSTEM"}"#
+        for declarations in ["[\(entries),\(empty)]", "[\(empty),\(entries)]"] {
+            let model = DeployModel(app: TestApp.model(), detail: try detail(declarations: declarations))
+            #expect(model.allowListWarnings.count == 1)
+            #expect(model.allowListWarnings.first?.contains("allow no app") == true)
+            model.isConfirmed = true
+            #expect(model.blockingReason != nil)
+        }
+    }
+
     @Test("An empty AllowedApps hides every app: it needs the second confirmation too")
     func emptyAllowedAppsNeedsASecondConfirmation() throws {
         let model = DeployModel(app: TestApp.model(), detail: try detail(declarations: #"[{"kind":"CONFIGURATION","type":"com.apple.configuration.app.settings","payload":{"Allowed":{"AllowedApps":[]}},"channelType":"SYSTEM"}]"#))

@@ -10,7 +10,8 @@ import SwiftUI
             ContentView(initialSelection: model.savedSidebarSelection)
                 .environment(model)
                 .environment(model.updates)
-                .frame(minWidth: 900, minHeight: 560)
+                // Wide enough for the widest sections, App Store and Editor, next to the sidebar.
+                .frame(minWidth: 1200, minHeight: 560)
                 .onAppear { appDelegate.model = model }
                 // Under tests (unit-test host, UI tests) no public lookups.
                 .task { if model.checksForUpdates { await model.updates.checkAutomatically() } }
@@ -202,7 +203,7 @@ private struct AppCommands: Commands {
         CommandGroup(after: .toolbar) {
             Button("Refresh Blueprints") { model.refresh() }
                 .keyboardShortcut("r", modifiers: .command)
-                .disabled(model.isListing)
+                .disabled(model.isListing || !model.hasActiveConnection)
             // The toolbar's Fetch by ID, also in the menu bar.
             Button("Fetch Blueprint by ID…") {
                 openWindow(id: WindowID.main)

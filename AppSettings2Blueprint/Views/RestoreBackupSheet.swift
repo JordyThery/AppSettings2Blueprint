@@ -75,7 +75,7 @@ struct RestoreBackupSheet: View {
                 if isRestoring { ProgressView().controlSize(.small) }
                 if let message {
                     Label(message.text, systemImage: message.isError ? "exclamationmark.triangle.fill" : "checkmark.seal.fill")
-                        .font(.caption)
+                        .font(.callout)
                         .labelStyle(.tintedIcon(message.isError ? .orange : .green))
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)

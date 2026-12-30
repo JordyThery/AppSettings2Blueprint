@@ -76,6 +76,7 @@ private struct SearchBar: View {
             TextField("Other", text: $otherStorefront, prompt: Text("cc"))
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 44)
+                .accessibilityLabel("Other storefront code")
                 .help("Any two-letter storefront code, e.g. BE or NL; press Return to use it")
                 .onSubmit {
                     if let code = AppStoreClient.normalizedCountry(otherStorefront) {

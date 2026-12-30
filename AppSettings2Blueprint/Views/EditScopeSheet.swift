@@ -23,6 +23,7 @@ struct EditScopeSheet: View {
                     Text("Checking the Blueprint, writing a backup and changing the scope…").foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .announcesOnAppear("Checking the Blueprint, writing a backup and changing the scope…")
             case .done(let result):
                 ScopeResultView(model: model, result: result, done: { dismiss() })
             case .failed(let message):

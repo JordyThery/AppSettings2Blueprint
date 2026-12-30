@@ -187,7 +187,7 @@ final class DemoSmokeUITests: JTKitUITestCase {
     func test10SectionsFitSmallWindow() {
         let main = app.windows["main"]
         XCTAssertTrue(main.waitForExistence(timeout: 20), "The main window did not open")
-        XCTAssertLessThan(main.frame.width, 1000, "The window didn't open at its smallest size: \(main.frame)")
+        XCTAssertLessThan(main.frame.width, 1220, "The window didn't open at its smallest size: \(main.frame)")
         XCTAssertTrue(main.title.hasPrefix("Apple Built-in Apps"), "The window title is “\(main.title)”")
         checkFits(main, section: "Apple Built-in Apps")
         XCTAssertTrue(main.radioGroups["List"].isHittable, "Apple Built-in Apps' top bar is out of reach")
@@ -204,6 +204,35 @@ final class DemoSmokeUITests: JTKitUITestCase {
         XCTAssertTrue(text(ipadBlueprint, in: main).waitForExistence(timeout: 20), "Contoso's Blueprints aren't listed")
     }
 
+    /// Backups…, Edit Scope… and Deploy…, each as the first sheet after a
+    /// launch, from the pane's button and from the Blueprint menu: the sheet
+    /// has its content, not only a window.
+    func test11FirstSheetHasItsContent() {
+        let sheets = [("Backups…", "Restore…"), ("Edit Scope…", "Change Scope"), ("Deploy…", "Deploy")]
+        var isFirstLaunch = true
+        for fromMenu in [false, true] {
+            for (command, button) in sheets {
+                if !isFirstLaunch { relaunch() }
+                isFirstLaunch = false
+                let main = app.windows["main"]
+                openBlueprints()
+                tap(text(ipadBlueprint, in: main), timeout: 20)
+                let paneButton = main.buttons[command].firstMatch
+                XCTAssertTrue(paneButton.waitForExistence(timeout: 20), "The Blueprint didn't load")
+                if fromMenu {
+                    tap(app.menuBars.menuBarItems["Blueprint"])
+                    tap(app.menuItems[command], timeout: 5)
+                } else {
+                    tap(paneButton, timeout: 5)
+                }
+                let sheet = app.sheets.firstMatch
+                let source = fromMenu ? "the Blueprint menu" : "its button"
+                XCTAssertTrue(sheet.waitForExistence(timeout: 10), "\(command) from \(source) didn't open")
+                XCTAssertTrue(sheet.buttons[button].waitForExistence(timeout: 5), "\(command) from \(source) opened an empty sheet")
+            }
+        }
+    }
+
     /// The window's content lies within the window and the sidebar can be clicked.
     private func checkFits(_ main: XCUIElement, section: String, file: StaticString = #filePath, line: UInt = #line) {
         let window = main.frame
@@ -212,6 +241,8 @@ final class DemoSmokeUITests: JTKitUITestCase {
                       "\(section): the content (\(content)) is larger than the window (\(window))", file: file, line: line)
         XCTAssertTrue(app.outlines.staticTexts["Blueprints"].firstMatch.isHittable,
                       "\(section): the sidebar is out of reach", file: file, line: line)
+        XCTAssertTrue(app.outlines.staticTexts["Blueprints"].firstMatch.frame.minX >= window.minX,
+                      "\(section): the sidebar's names are cut off", file: file, line: line)
     }
 
     /// Adds a connection with made-up values and saves it; its editor stays open.

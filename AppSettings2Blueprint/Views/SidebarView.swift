@@ -66,7 +66,8 @@ private struct RuleSetSidebarRow: View {
                             .font(.caption2.weight(.bold))
                             .padding(.horizontal, 5)
                             .background(.red.opacity(0.2), in: Capsule())
-                            .foregroundStyle(.red)
+                            // Red on a red wash is about 2.4:1; the wash carries the color.
+                            .foregroundStyle(.primary)
                             .help("\(errors) error\(errors == 1 ? "" : "s")")
                             // Said, not only shown in red.
                             .accessibilityLabel("\(errors) error\(errors == 1 ? "" : "s")")
