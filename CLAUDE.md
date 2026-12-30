@@ -17,6 +17,7 @@ It is not a policy advisor: it shows what each identifier matches; the admin dec
 - App-only work: open `AppSettings2Blueprint.xcodeproj`. It builds against the published JTKit. Releases are built from it too.
 - Anything that changes JTKit: work in `~/Developer/Apps.xcworkspace`.
 - Never have the app open in both the project and the workspace.
+- A milestone is merged into main only after the owner approves it.
 - The app is not sandboxed; Hardened Runtime stays on.
 - The repo is public: before pushing, check that the new commits contain no credentials, Environment IDs, tenant names or screenshots; `.gitignore` ignores PNGs in the repo root because they are often credential screenshots. README images go in `docs/`.
 

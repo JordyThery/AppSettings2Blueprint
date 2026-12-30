@@ -22,6 +22,7 @@ if [[ "$*" != "--all" ]]; then
             --all) usage "--all runs the full suite and can't be combined with test names: nothing was run." ;;
             -*) usage "Unknown option $test: nothing was run." ;;
         esac
+        [[ $test =~ '^[A-Za-z0-9_]+(/[A-Za-z0-9_]+)?$' ]] || usage "\"$test\" isn't a test name (Class or Class/testName): nothing was run."
     done
 fi
 # One UI test or release check of a Mac app at a time on this Mac, across all apps and sessions
