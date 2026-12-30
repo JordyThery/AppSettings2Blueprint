@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.4 — 2026-12-30
 
 - When a Blueprint holds a password Jamf hides, such as a Wi-Fi password, Review Changes says that Jamf keeps the stored one. Restoring a backup stops before writing when that payload is no longer in the Blueprint or no longer holds the password, as the backup holds asterisks, not the password. When the Blueprint holds such a password that the backup doesn’t have, the restore confirmation names the payload and says that restoring removes the password and the app can’t bring it back.
 - **Edit Scope**: when the scope was changed in Jamf in the meantime, Back now starts from the new scope and keeps only your own changes, so groups another admin added are no longer removed. A removal must be confirmed again.
