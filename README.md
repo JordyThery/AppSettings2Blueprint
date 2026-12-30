@@ -117,7 +117,7 @@ The Lookup section needs no Jamf permissions and no macOS privacy permission: th
 
 ## Building
 
-Open `AppSettings2Blueprint.xcodeproj` in Xcode 27 or later and build the `AppSettings2Blueprint` scheme (⌘R). The app’s only package dependency is [JTKit](https://github.com/JordyThery/JTKit), the shared package of these apps; Xcode fetches it on first build. Resolving it also downloads Microsoft’s MSAL, which JTKit uses for Intune sign-in and which this app doesn’t link or ship. Unit tests (Swift Testing) run with ⌘U; UI tests with `Scripts/run-ui-tests.sh`.
+Open `AppSettings2Blueprint.xcodeproj` in Xcode 27 or later and build the `AppSettings2Blueprint` scheme (⌘R). The app’s only package dependency is [JTKit](https://github.com/JordyThery/JTKit), the shared package of these apps; Xcode fetches it on first build. Resolving it also downloads Microsoft’s MSAL, which JTKit uses for Intune sign-in and which this app doesn’t link or ship. Unit tests (Swift Testing) run with ⌘U; UI tests with `Scripts/run-ui-tests.sh` and the test’s name (`--all` runs all of them).
 
 ## Credits
 

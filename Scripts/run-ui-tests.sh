@@ -1,10 +1,30 @@
 #!/bin/zsh
 # Runs the UI tests (AppSettings2BlueprintUITests) against the Debug build.
 # They need no Jamf connection: they drive the rule builder, the lookups and
-# local files only. Pass test names to run a subset, for example:
+# local files only. Pass the tests to run, a class or a single test:
 #   Scripts/run-ui-tests.sh RuleBuilderUITests/testIOSAppList
+# Without a test name it stops. The full suite takes long and runs only with:
+#   Scripts/run-ui-tests.sh --all
 # The first run asks macOS to allow UI automation for Xcode's test runner.
 set -e
+usage() {
+    print -u2 -r -- "$1"
+    print -u2 -r -- "Run one or more tests:  Scripts/run-ui-tests.sh RuleBuilderUITests/testIOSAppList"
+    print -u2 -r -- "Run the full suite:     Scripts/run-ui-tests.sh --all"
+    exit 2
+}
+# Checked before the lock and the build, so a mistake stops at once.
+(( $# > 0 )) || usage "No test name given: nothing was run."
+if [[ "$*" != "--all" ]]; then
+    for test in "$@"; do
+        case $test in
+            "") usage "An empty test name was given: nothing was run." ;;
+            --all) usage "--all runs the full suite and can't be combined with test names: nothing was run." ;;
+            -*) usage "Unknown option $test: nothing was run." ;;
+        esac
+        [[ $test =~ '^[A-Za-z0-9_]+(/[A-Za-z0-9_]+)?$' ]] || usage "\"$test\" isn't a test name (Class or Class/testName): nothing was run."
+    done
+fi
 # One UI test or release check of a Mac app at a time on this Mac, across all apps and sessions
 # (JTKit's shared lock): waits its turn. Without JTKit on this Mac it runs as is.
 TEST_LOCK="$HOME/Developer/JTKit/Scripts/test-lock.sh"
@@ -20,8 +40,8 @@ trap 'rm -rf "$WORK"' EXIT
 xcodebuild build-for-testing -project AppSettings2Blueprint.xcodeproj -scheme AppSettings2BlueprintUITests \
     -destination "platform=macOS,arch=arm64" -derivedDataPath "$WORK/DerivedData" -quiet
 
-ONLY=()
-for test in "$@"; do ONLY+=("-only-testing:AppSettings2BlueprintUITests/$test"); done
+ONLY=()   # empty with --all: the full suite
+[[ "$*" == "--all" ]] || for test in "$@"; do ONLY+=("-only-testing:AppSettings2BlueprintUITests/$test"); done
 
 set +e
 xcodebuild test-without-building -project AppSettings2Blueprint.xcodeproj -scheme AppSettings2BlueprintUITests \

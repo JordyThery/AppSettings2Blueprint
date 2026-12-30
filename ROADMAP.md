@@ -1,6 +1,6 @@
 # AppSettings2Blueprint: roadmap
 
-Nothing is planned. These are unscheduled ideas, researched in October 2026 and not built; each needs Jordy's go-ahead before work starts.
+Nothing is planned. These are unscheduled ideas, researched in October 2026 and not built; each needs the owner's go-ahead before work starts.
 
 ## Ideas
 
