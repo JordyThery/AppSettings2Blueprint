@@ -56,13 +56,23 @@ private struct PermissionDefaultRow: View {
                         document.remove(\.permissionDefaults, id: entry.id, "Remove Permission Defaults")
                     }
                 }
-                TextField(platform == .macOS ? "Composed identifier" : "Bundle ID", text: binding.appIdentifier, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.body.monospaced())
-                    .lineLimit(1...4)
-                TextField("OrganizationJustification (required, shown to the user)", text: binding.organizationJustification, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
-                    .lineLimit(1...3)
+                // The labels stay when the fields are filled in; VoiceOver
+                // reads them as the fields' names.
+                VStack(alignment: .leading, spacing: 2) {
+                    label(identifierTitle)
+                    TextField(identifierTitle, text: binding.appIdentifier, axis: .vertical)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.body.monospaced())
+                        .lineLimit(1...4)
+                        .accessibilityLabel(identifierTitle)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    label(justificationTitle)
+                    TextField(justificationTitle, text: binding.organizationJustification, axis: .vertical)
+                        .textFieldStyle(.roundedBorder)
+                        .lineLimit(1...3)
+                        .accessibilityLabel(justificationTitle)
+                }
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                     let keys = PermissionKey.allCases.filter { $0.isSupported(on: platform) || entry.value($0) != nil }
                     ForEach(Array(stride(from: 0, to: keys.count, by: 2)), id: \.self) { index in
@@ -76,6 +86,16 @@ private struct PermissionDefaultRow: View {
             }
             .padding(4)
         }
+    }
+
+    private var identifierTitle: String { platform == .macOS ? "Composed identifier" : "Bundle ID" }
+    private var justificationTitle: String { "OrganizationJustification (required, shown to the user)" }
+
+    private func label(_ title: String) -> some View {
+        Text(title)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
     }
 
     private func picker(_ key: PermissionKey, binding: Binding<PermissionDefault>) -> some View {

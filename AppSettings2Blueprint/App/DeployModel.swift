@@ -89,6 +89,9 @@ final class DeployModel {
             if decoded.droppedEmptyLists.contains("AllowedBinaries") {
                 return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): one App Settings declaration has AllowedBinaries with entries and another an empty AllowedBinaries. Devices intersect allow lists, so together they allow no binary."
             }
+            if decoded.droppedEmptyLists.contains("AllowedApps") {
+                return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): one App Settings declaration has AllowedApps with entries and another an empty AllowedApps. Devices intersect allow lists, so together they allow no app."
+            }
             if ruleSet.hasEmptyList("AllowedApps") {
                 return "Step \(location.stepIndex + 1), component \(location.componentIndex + 1): AllowedApps is an empty list, so no app can be shown or launched on these devices."
             }

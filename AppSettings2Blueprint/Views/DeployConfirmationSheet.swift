@@ -93,11 +93,30 @@ private struct DeployErrorView: View {
 private struct ConfirmView: View {
     @Bindable var model: DeployModel
     let close: () -> Void
+    /// The height the summary needs, measured; beyond `maxSummaryHeight` it scrolls.
+    @State private var summaryHeight: CGFloat = 0
+    private let maxSummaryHeight: CGFloat = 420
 
+    /// The summary scrolls when it's long (many device groups), so the
+    /// confirmation and the buttons below it always stay in view.
     var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ScrollView {
+                summary
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { summaryHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: min(summaryHeight, maxSummaryHeight))
+            confirmation
+        }
+        .padding(24)
+    }
+
+    private var summary: some View {
         let detail = model.detail
         let warnings = model.allowListWarnings
-        VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 16) {
             Label("Deploy Blueprint", systemImage: "paperplane.fill")
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
@@ -173,7 +192,12 @@ private struct ConfirmView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
 
+    private var confirmation: some View {
+        let detail = model.detail
+        return VStack(alignment: .leading, spacing: 16) {
             Toggle(isOn: $model.isConfirmed) {
                 if let count = model.deviceCount {
                     // The sum of the groups' member counts: a device in two
@@ -186,6 +210,12 @@ private struct ConfirmView: View {
             .disabled(model.groups.isEmpty)
 
             HStack {
+                // The warning's box can be scrolled out of view.
+                if model.isConfirmed, let reason = model.blockingReason {
+                    Label(reason, systemImage: "info.circle")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button("Cancel", role: .cancel, action: close)
                     .keyboardShortcut(.cancelAction)
@@ -193,7 +223,6 @@ private struct ConfirmView: View {
                     .disabled(model.blockingReason != nil)
             }
         }
-        .padding(24)
     }
 }
 

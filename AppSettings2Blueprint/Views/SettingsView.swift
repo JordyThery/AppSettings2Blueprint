@@ -35,7 +35,7 @@ struct BackupSettingsSection: View {
             Picker("Keep backups", selection: $model.backupRetention) {
                 ForEach(BackupStore.Retention.allCases) { Text($0.title).tag($0) }
             }
-            Text("A backup of the whole Blueprint is written before every change, including the settings of its other components, such as Wi-Fi passwords. Backups are plain JSON files that only your user account can read. The newest backup of each Blueprint is always kept.")
+            Text("A backup of the whole Blueprint is written before every change, including the settings of its other components. Passwords Jamf hides, such as a Wi-Fi password, are saved as asterisks; other settings in a backup can still be sensitive. Backups are plain JSON files that only your user account can read. The newest backup of each Blueprint is always kept.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

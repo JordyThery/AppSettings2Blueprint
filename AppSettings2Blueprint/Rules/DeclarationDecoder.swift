@@ -123,6 +123,7 @@ nonisolated enum DeclarationDecoder {
             }
             if privacyChannels.contains(userChannel) && !setsMacOnlyPermission {
                 ruleSet.platform = .iOS
+                notes.append("These permission defaults can be for Shared iPad or for a Mac: the declaration doesn’t say which. They are opened as Shared iPad; if they are for a Mac, switch the platform to macOS.")
             } else {
                 ruleSet.platform = seenChannels.contains(userChannel) ? .macOS : .iOS
             }

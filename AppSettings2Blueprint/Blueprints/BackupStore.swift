@@ -9,9 +9,10 @@ typealias BlueprintBackup = TimestampedBackup
 /// `~/Library/Application Support/AppSettings2Blueprint/Backups/<blueprintId>/<timestamp>.json`
 /// by JTKit's `TimestampedBackupStore` (the folder and file names earlier
 /// versions used, so their backups stay listed). A backup holds the whole
-/// Blueprint as Jamf returned it, other components' settings included (Wi-Fi
-/// passwords, certificates), so folders and files are readable by the user's
-/// account only. Restoring needs those exact bytes, so nothing is masked.
+/// Blueprint as Jamf returned it, other components' settings included. Passwords
+/// Jamf hides arrive, and are saved, as asterisks; other settings can still be
+/// sensitive, so folders and files are readable by the user's account only.
+/// Restoring needs those exact bytes, so the app masks nothing itself.
 nonisolated enum BackupStore {
     struct BackupError: Error, LocalizedError {
         let message: String
