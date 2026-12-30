@@ -232,6 +232,8 @@ private struct AppSettingsSummary: View {
                     HStack(spacing: 6) {
                         Image(systemName: location.isStrictComponent ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                             .foregroundStyle(location.isStrictComponent ? .green : .orange)
+                            // Load into Editor or “Not editable” says the same in words.
+                            .accessibilityHidden(true)
                         Text("App Settings at \(location.path.pathString)")
                             .font(.caption.monospaced())
                             .textSelection(.enabled)

@@ -39,6 +39,7 @@ struct DeployFlowView: View {
                 Text("Starting the deployment…").foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, minHeight: 240)
+            .announcesOnAppear("Starting the deployment…")
         case .watching(let status):
             StatusView(name: model.detail.overview.name, status: status, isFinal: false, close: close)
         case .finished(let status):
@@ -99,6 +100,7 @@ private struct ConfirmView: View {
         VStack(alignment: .leading, spacing: 16) {
             Label("Deploy Blueprint", systemImage: "paperplane.fill")
                 .font(.title2.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
             Label("Devices in these groups receive every component of the Blueprint, including its App Settings.",
                   systemImage: "exclamationmark.triangle.fill")
                 .labelStyle(.tintedIcon(.orange))
@@ -156,6 +158,7 @@ private struct ConfirmView: View {
                     Label("Allow List Warning", systemImage: "exclamationmark.triangle.fill")
                         .font(.callout.weight(.semibold))
                         .labelStyle(.tintedIcon(.orange))
+                        .accessibilityAddTraits(.isHeader)
                     ForEach(warnings, id: \.self) { Text($0).font(.callout) }
                     Toggle("I understand that apps and binaries not on an allow list will be blocked.", isOn: $model.acknowledgesAllowListRisk)
                 }

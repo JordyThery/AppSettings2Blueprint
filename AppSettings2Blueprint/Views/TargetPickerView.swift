@@ -221,7 +221,7 @@ private struct PlacementView: View {
                     Banner(style: .error, text: JamfWriteModel.noScopeText(isJamfSchool: model.app.isJamfSchool))
                 }
 
-                Text("Placement").font(.subheadline.weight(.semibold))
+                Text("Placement").font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 Picker("Placement", selection: Binding(
                     get: { model.effectivePlacement(for: detail) },
                     set: { model.placement = $0 }
@@ -282,7 +282,7 @@ private struct NewBlueprintView: View {
             .frame(maxWidth: .infinity)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Device groups (at least one)").font(.subheadline.weight(.semibold))
+                Text("Device groups (at least one)").font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 List(app.deviceGroups) { group in
                     Toggle(isOn: Binding(
                         get: { model.selectedGroupIDs.contains(group.id) },
@@ -382,7 +382,7 @@ private struct WriteResultView: View {
             Text("Nothing reaches devices until the Blueprint is deployed. Deploying is a separate, confirmed step.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            Text("Component as Returned by Jamf").font(.subheadline.weight(.semibold))
+            Text("Component as Returned by Jamf").font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
             MonospacedTextView(text: result.readBackComponent?.serializedString(pretty: true) ?? "Not found")
                 .frame(maxHeight: .infinity)
             HStack {

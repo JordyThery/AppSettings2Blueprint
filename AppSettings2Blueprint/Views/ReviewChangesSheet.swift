@@ -119,7 +119,9 @@ struct DiffView: View {
                 ForEach(lines) { line in
                     HStack(spacing: 6) {
                         Text(marker(line.kind))
-                            .foregroundStyle(color(line.kind))
+                            // The marker says it without color, so it has to be readable:
+                            // green on the green wash is about 2:1.
+                            .foregroundStyle(.primary)
                             .frame(width: 12)
                             .accessibilityLabel(markerName(line.kind))
                         Text(line.text.isEmpty ? " " : line.text)
