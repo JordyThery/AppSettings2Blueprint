@@ -1,6 +1,6 @@
 #!/bin/zsh
-# AppSettings2Blueprint's release check. Claude asks Jordy first; once he
-# says go, it runs unattended with nohup; the report lands in
+# AppSettings2Blueprint's release check ("Testing" in JTKit's CLAUDE.md).
+# It may run unattended with nohup; the report lands in
 # ~/Library/Application Support/JTKit Release Check/runs/.
 #
 #   Scripts/release-check.sh [--local-jtkit] [--tenants] [--stop-before-live]

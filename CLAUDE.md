@@ -1,8 +1,10 @@
 # AppSettings2Blueprint: instructions for Claude
 
-At the start of every conversation, run ../JTKit/Scripts/check-versions.sh (or fetch it from GitHub if ../JTKit isn’t there) and mention the result in one line if anything is out of date.
+My working rules are in `~/Developer/CLAUDE.md`; read it if it isn't loaded, for example in a worktree somewhere else.
 
-Shared code and the standards for every app: see JTKit's CLAUDE.md and ROADMAP.md (github.com/JordyThery/JTKit, or ../JTKit in the workspace). This app's own unscheduled ideas are in ROADMAP.md (nothing planned).
+Shared code, the standards for every app and the rules for UI tests and live checks: see JTKit's CLAUDE.md (github.com/JordyThery/JTKit, or ../JTKit in the workspace).
+
+Unscheduled ideas are in ROADMAP.md (nothing planned).
 
 ## What the app does
 
@@ -12,10 +14,11 @@ It is not a policy advisor: it shows what each identifier matches; the admin dec
 
 ## How to work on it
 
-- App-only work: open `AppSettings2Blueprint.xcodeproj`. Its notes load there and it builds against the published JTKit.
+- App-only work: open `AppSettings2Blueprint.xcodeproj`. It builds against the published JTKit. Releases are built from it too.
 - Anything that changes JTKit: work in `~/Developer/Apps.xcworkspace`.
-- Build releases from the app's own project. Never have the app open in both the project and the workspace.
-- Commit and push to a branch without asking (decided by Jordy on 2026-12-28); he approves each milestone before it’s merged into main. After merging into main, push main to origin straight away (keep GitHub in sync). Before pushing, check the new commits contain no credentials, Environment IDs, tenant names or screenshots. The repo is public; `.gitignore` ignores PNGs in the repo root because they are often credential screenshots. README images go in `docs/`.
+- Never have the app open in both the project and the workspace.
+- The app is not sandboxed; Hardened Runtime stays on.
+- The repo is public: before pushing, check that the new commits contain no credentials, Environment IDs, tenant names or screenshots; `.gitignore` ignores PNGs in the repo root because they are often credential screenshots. README images go in `docs/`.
 
 ## Architecture
 
@@ -63,7 +66,7 @@ Extend JTKit instead of adding another copy. If something here would be useful t
 
 - macOS: `AllowedBinaries`, `DeniedBinaries` and `AlwaysAllowManagedApps` are system-channel only; `Privacy` is user-channel only. iOS: system channel; Shared iPad: user channel.
 - `apply: combined`: Allowed* lists intersect, Denied* lists union, `AlwaysAllowManagedApps` is a boolean OR, enums take the last value.
-- Decided by Jordy: a macOS rule set is written as a SYSTEM declaration (binaries) and a USER declaration (Privacy), SYSTEM first, both in the same `com.jamf.ddm-strict` component. The Shared iPad option writes the iOS declaration on USER.
+- A macOS rule set is written as a SYSTEM declaration (binaries) and a USER declaration (Privacy), SYSTEM first, both in the same `com.jamf.ddm-strict` component. The Shared iPad option writes the iOS declaration on USER.
 - Keys the app doesn't know are kept and written back unchanged.
 
 ## Product decisions
@@ -85,30 +88,22 @@ What this app waits for from Apple, Jamf or Microsoft, or must recheck: see WATC
 
 - **Unit tests** (Swift Testing, `AppSettings2BlueprintTests`): scheme `AppSettings2Blueprint`, ⌘U or `xcodebuild test -scheme AppSettings2Blueprint -only-testing:AppSettings2BlueprintTests`. No real network: `Support/MockURLProtocol` and `JTKitTestSupport`. Test settings live in the test process's temporary folder (`Support/TestSettings`), never in Preferences.
 - **Under tests** (`App/UnderTest`, JTKit's `TestRun`): the unit-test host and a sandbox launch (the UI tests) start with settings and secrets of their own (`AppModel.forLaunch()`: a throwaway domain or the sandbox suite, `SandboxSecretStore`, Demo Mode off, no App Store lookups, no update check), and Xcode previews use `AppModel.preview()`; no saved connection, Keychain item or real setting is read. The update checker then counts as a sandbox one (no daily or manual check). A model still given the saved connections (`ProfileStore.holdsSavedConnections`) refuses the sign-in's Keychain read (`AppModel.savedCredentials`) and gets JTKit's refusing session: every request, sign-in included, is refused before it's sent, and every refusal is written to the attempt log (`AppSettings2Blueprint-under-test` in the temporary folder). The live checks record "no request to a saved connection under tests" before the live steps and as the last step, so any attempt fails the release check; `release-check.sh` empties the log first. Demo Mode is answered inside the app and never refused.
-- Run a release check or UI test when it’s needed, without asking (decided by Jordy on 2026-12-28); it may run unattended (start with `nohup`, then poll). One at a time on this Mac: the release check takes the shared lock itself, any other UI test goes behind `../JTKit/Scripts/test-lock.sh "AppSettings2Blueprint UI test" xcodebuild test …`, never through the Xcode MCP (“Testing” in JTKit’s CLAUDE.md).
-- **UI tests** (`AppSettings2BlueprintUITests`, own scheme): never run the full suite or `Scripts/run-ui-tests.sh` without test names; pick the single tests that fit the change (see "Testing" in JTKit's CLAUDE.md). For a single named test: `Scripts/run-ui-tests.sh Class/testName`. Use the script, not the Xcode MCP (Xcode crashed during UI test runs). They drive the Debug build and need no Jamf credentials.
+- **UI tests** (`AppSettings2BlueprintUITests`, own scheme): pick the single tests that fit the change and run them with `Scripts/run-ui-tests.sh Class/testName`. The script takes the shared lock itself ("Testing" in JTKit's CLAUDE.md). Without a test name it stops; only `--all` runs the full suite. They drive the Debug build and need no Jamf credentials.
   - On failure: UI tree in `/tmp/as2b-uidump.txt`, screenshots in `/tmp/as2b-uitest-attachments`.
   - The README screenshots are `WebsiteScreenshotUITests`' Demo Mode shots: `as2b-editor` → `docs/screenshot-ruleset.png`, `as2b-lookup` → `docs/screenshot-localapps.png` (exported to `/tmp/as2b-uitest-attachments`). `ScreenshotUITests` takes older ones without Demo Mode. Hands off the Mac while either runs.
   - Every UI test launches with `-JTKitSandbox YES`: no saved connection, Keychain item or real preference is read or written; the app's own settings go to the sandbox suite (`AppModel.defaults`).
   - Launch arguments (`-sidebarSelection`, `-checksForUpdates NO`, `-NSNavLastRootDirectory`) override UserDefaults writes. So persisted app state is read once into `@State`, never bound with `@AppStorage`.
   - XCUI on macOS 27: SwiftUI `Text` exposes its string as `value` (label empty); a SwiftUI `Table` is an outline; TabView tabs are `.tab` elements; confirmation-dialog buttons need sheet/dialog scoping (otherwise the Touch Bar copy matches); undo needs editing to end first (a focused text field keeps its typing on the window's undo stack). A title with the heading trait exposes its string as the label: find it with `staticTexts["…"]`, not a predicate's `firstMatch`. A fresh test runner crashes (CGS_REQUIRE_INIT) when its first event is a key press, so `DemoSmokeUITests.didLaunch` clicks the title bar first.
   - Extend the `AppSettingsUITestCase` helpers instead of raw queries. Add accessibility identifiers or labels in the app when an element is hard to find.
-- **Release check**: `Scripts/release-check.sh` (scheme "AppSettings2Blueprint Release Check"; `--local-jtkit` before a JTKit version is tagged). Own-project build against the published JTKit and sign-in, unit tests, `DemoSmokeUITests` in demo mode (the only UI tests it runs), live checks on jamf-test-a over the Platform API, report. `--fault saved-connection-attempt` (with `--local-jtkit`) checks that a request to a saved connection under tests fails the run. Tenants come only from the local allow-list outside git. Never name a tenant in this repo.
+- **Release check**: `Scripts/release-check.sh` (scheme "AppSettings2Blueprint Release Check"; `--local-jtkit` before a JTKit version is tagged; the stages and tenant rules are in JTKit's CLAUDE.md, "Testing"). `DemoSmokeUITests` are the only UI tests it runs; the live checks run on jamf-test-a over the Platform API. `--fault saved-connection-attempt` (with `--local-jtkit`) checks that a request to a saved connection under tests fails the run. Never name a tenant in this repo.
   - Live checks (`LiveCheckTests.swift`, skipped on ⌘U): an empty **static** `JTKTEST AS …` computer group (checked for 0 members before scoping and again before deploying; never a smart group), a `JTKTEST` Blueprint with one app setting created and written by `BlueprintWriter` with the app's own client and allow-list, deployed, read back, then removed. Backups go to a temporary folder. Deleting test objects is done only by the test code through JTKit's guarded network; the app's own allow-list still never sends DELETE or undeploy.
   - Verified 2026-10-28: a deployed Blueprint can be deleted directly (no undeploy). Jamf removes it in the background; until then the group's DELETE answers 422 `HAS_DEPENDENCIES`, so the check waits and retries only that answer.
   - The fingerprint compares `connectionProfiles`, `selectedConnectionProfileID`, `demoMode`, `sidebarSelection`, `appStoreStorefront`, `includeUserApplicationsFolder`, `backupRetentionDays` (single settings: the preferences file also holds window frames), `Backups/` and the Keychain item names.
 
 ## Releasing
 
-1. Set the version (`MARKETING_VERSION`) and build number (`CURRENT_PROJECT_VERSION`) of the app target.
-2. CHANGELOG.md: move "Unreleased" under the new version; short, user-facing bullets. Update README.md if features, permissions or hosts changed. Release notes (CHANGELOG entries and GitHub release notes) are for the end user: professional and concise, saying what changed for them, and never mentioning the release check, reviews, tests, test targets, AI tools, JTKit step numbers or how a problem was found (decided by Jordy on 2026-11-01).
-3. Build from `AppSettings2Blueprint.xcodeproj` against the published JTKit. Hardened Runtime stays on; the app is not sandboxed.
-4. Sign and notarize only when Jordy asks for AppSettings2Blueprint by name in that conversation, after his check by hand; a go for one release never counts for another (JTKit/CLAUDE.md, “Releasing an app”). From the committed release version: `../JTKit/Scripts/sign-and-notarize.sh --app "AppSettings2Blueprint" --version X.Y.Z --zip AppSettings2Blueprint-X.Y.Z.zip`. It archives, exports with Developer ID, notarizes, staples, checks with `codesign`, `spctl` and `stapler`, makes the zip and checks a copy from it; stop and tell Jordy if it stops. After Jordy approves the notes, attach the zip to `gh release create`, tagged `vX.Y.Z`. The updater reads GitHub's latest release, so the tag must be a version (suffixes like `v1.2.1-hotfix` are understood).
-5. A shields release badge fetched before the release exists stays cached: purge GitHub's camo cache after shields' 5-minute cache has expired.
-6. Website: follow ../jordythery.be/CLAUDE.md on main, section "When an app is released": check src/content/apps/appsettings2blueprint.md against the released README and CHANGELOG, run npm run build (it must pass), and open a pull request on branch <app>-<version>. Jordy merges, which publishes the site.
-
-Before any of this, follow the release gate in JTKit/ROADMAP.md.
+The steps are in `~/Developer/_rules/release-steps.md`, with this app's version numbers, zip name and website file in `~/Developer/_rules/apps/AppSettings2Blueprint.md`.
 
 ## Repo conventions
 
-Public MIT repo under github.com/JordyThery, laid out like his other apps: README with centered `docs/icon.png`, tagline, release/macOS/license badges, a "Support" section linking buymeacoffee.com/jordythery, and `.github/FUNDING.yml`. Bundle IDs start with `be.jordythery.`.
+Public MIT repo under github.com/JordyThery, laid out like the other apps: README with centered `docs/icon.png`, tagline, release/macOS/license badges, a "Support" section linking buymeacoffee.com/jordythery, and `.github/FUNDING.yml`. Bundle IDs start with `be.jordythery.`.
